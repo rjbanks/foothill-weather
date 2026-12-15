@@ -14,6 +14,7 @@ import webbrowser
 import supplemental
 import forecast
 import history_store
+import fire_weather
 from concurrent.futures import ThreadPoolExecutor
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 
@@ -215,6 +216,30 @@ def forecast_collector():
         forecast.refresh(request_json)
         time.sleep(1800)
 
+def fire_collector():
+    while True:
+        try:fire_weather.refresh_raws()
+        except Exception:pass
+        time.sleep(INTERVAL)
+def fire_alert_collector():
+    while True:
+        try:fire_weather.refresh_alerts(request_json)
+        except Exception:pass
+        time.sleep(INTERVAL)
+def fire_rain_collector():
+    while True:
+        try:fire_weather.refresh_rain30()
+        except Exception:pass
+        time.sleep(6*3600)
+def fire_forecast_collector():
+    while True:
+        try:
+            fire_weather.refresh_forecasts(request_json)
+            fire_weather.refresh_fems(CONFIG)
+            fire_weather.refresh_bulletin(request_json)
+        except Exception:pass
+        time.sleep(1800)
+
 def snapshot(at=None):
     at = at or utcnow()
     with LOCK:
@@ -235,7 +260,15 @@ class Handler(SimpleHTTPRequestHandler):
         if self.path=="/sw.js":self.send_header("Cache-Control","no-cache")
         super().end_headers()
     def do_GET(self):
-        if urllib.parse.urlsplit(self.path).path == "/api/weather":
+        if urllib.parse.urlsplit(self.path).path == "/api/fire-weather":
+            body=json.dumps({**fire_weather.snapshot(utcnow()),"weather":snapshot()},allow_nan=False).encode()
+            self.send_response(200)
+            self.send_header("Content-Type","application/json; charset=utf-8")
+            self.send_header("Cache-Control","no-store")
+            self.send_header("Content-Length",str(len(body)))
+            self.end_headers()
+            self.wfile.write(body)
+        elif urllib.parse.urlsplit(self.path).path == "/api/weather":
             body=json.dumps(snapshot(),allow_nan=False).encode()
             self.send_response(200)
             self.send_header("Content-Type","application/json; charset=utf-8")
@@ -243,7 +276,7 @@ class Handler(SimpleHTTPRequestHandler):
             self.send_header("Content-Length",str(len(body)))
             self.end_headers()
             self.wfile.write(body)
-        elif urllib.parse.urlsplit(self.path).path in ("/","/index.html","/style.css","/app.js","/charts.js","/solar.js","/forecast-ui.js","/manifest.webmanifest","/sw.js","/icon-192.png","/icon-512.png","/art/season-spring.webp","/art/season-autumn.webp","/art/season-winter.webp","/art/partly-cloudy.webp","/art/overcast.webp","/art/rain.webp","/art/fog.webp","/art/night.webp","/art/snow.webp","/vendor/d3.v7.min.js","/vendor/D3-LICENSE.txt","/canyon-mark.png","/canyon-landscape.webp","/weather-icons.svg","/fonts/Inter-Regular.ttf","/fonts/Inter-Bold.ttf","/fonts/Inter-OFL.txt"):
+        elif urllib.parse.urlsplit(self.path).path in ("/","/index.html","/fire.html","/fire.css","/fire.js","/deployment.js","/fire-model-sample.json","/style.css","/app.js","/charts.js","/solar.js","/forecast-ui.js","/manifest.webmanifest","/sw.js","/icon-192.png","/icon-512.png","/art/season-spring.webp","/art/season-autumn.webp","/art/season-winter.webp","/art/partly-cloudy.webp","/art/overcast.webp","/art/rain.webp","/art/fog.webp","/art/night.webp","/art/snow.webp","/vendor/d3.v7.min.js","/vendor/D3-LICENSE.txt","/canyon-mark.png","/canyon-landscape.webp","/weather-icons.svg","/fonts/Inter-Regular.ttf","/fonts/Inter-Bold.ttf","/fonts/Inter-OFL.txt"):
             super().do_GET()
         else:
             self.send_error(404)
@@ -258,6 +291,10 @@ def main():
     threading.Thread(target=collector,daemon=True).start()
     threading.Thread(target=extra_collector,daemon=True).start()
     threading.Thread(target=forecast_collector,daemon=True).start()
+    threading.Thread(target=fire_collector,daemon=True).start()
+    threading.Thread(target=fire_alert_collector,daemon=True).start()
+    threading.Thread(target=fire_forecast_collector,daemon=True).start()
+    threading.Thread(target=fire_rain_collector,daemon=True).start()
     url=f"http://127.0.0.1:{srv.server_port}"
     print(f"Foothill Weather: {url}\nProvider: {PROVIDER}. Ctrl+C to stop.",flush=True)
     if not args.no_browser: threading.Timer(.5,webbrowser.open,args=[url]).start()

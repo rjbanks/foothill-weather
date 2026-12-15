@@ -1,9 +1,10 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Foothill Weather | Sierra Madre Canyon</title><meta name="theme-color" content="#203930">
-<link rel="icon" href="canyon-mark.png"><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-192.png"><link rel="stylesheet" href="style.css"><script src="vendor/d3.v7.min.js" defer></script><script src="solar.js" defer></script><script src="charts.js" defer></script><script src="forecast-ui.js" defer></script><script src="app.js?v=161" defer></script></head>
+<link rel="icon" href="canyon-mark.png"><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-192.png"><link rel="stylesheet" href="style.css"><script src="vendor/d3.v7.min.js" defer></script><script src="solar.js" defer></script><script src="charts.js" defer></script><script src="forecast-ui.js" defer></script><script src="deployment.js" defer></script><script src="app.js?v=171" defer></script></head>
 <body>
-<header><div class="header-inner"><a class="brand" href="/"><img src="canyon-mark.png" alt=""><span><strong>Foothill Weather</strong><small>San Gabriel Foothills</small></span></a><a class="parent-link" href="https://canyonfireready.org/">Canyon Fire Ready <span aria-hidden="true">↗</span></a></div></header>
+<header><div class="header-inner"><a class="brand" href="./"><img src="canyon-mark.png" alt=""><span><strong>Foothill Weather</strong><small>San Gabriel Foothills</small></span></a><a class="parent-link" href="https://canyonfireready.org/">Canyon Fire Ready <span aria-hidden="true">↗</span></a></div></header>
+<nav class="site-nav" aria-label="Main navigation"><div><a aria-current="page" href="./">Weather</a><a id="fireNav" href="fire.html">Fire Modeling</a></div></nav>
 <main>
  <div class="page-heading"><div class="heading-content"><h1>Weather in the <br>Foothills</h1><p id="localDate">Sierra Madre &amp; Mount Wilson</p><div id="refreshState" class="update-state" role="status">Connecting…</div></div><figure class="heading-art"><img id="weatherArt" src="canyon-landscape.webp" alt=""></figure></div>
  <div id="demoBanner" class="demo-banner" hidden><strong>Sample weather — not live</strong><button type="button" id="exitDemo">Return to station data</button></div>

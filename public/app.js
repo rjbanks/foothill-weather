@@ -1,5 +1,5 @@
 "use strict";
-const $=id=>document.getElementById(id);
+const $=id=>document.getElementById(id),staticPreview=window.FOOTHILL_STATIC===true;
 const names={SE597:"Alta Vista Drive",SE605:"North Lima Street"};
 const metrics={temperature:{label:"Temperature",unit:"°F",color:"#a77532"},wind:{label:"Wind speed",unit:"mph",color:"#48786f"},humidity:{label:"Humidity",unit:"%",color:"#507690"}};
 const fmtDate=(t,opts={})=>new Intl.DateTimeFormat("en-US",{timeZone:"America/Los_Angeles",...opts}).format(new Date(t));
@@ -38,7 +38,7 @@ function render(){
  setText("stationName",d?.station?names[d.station]:"Alta Vista Drive");setText("localMetricStation",d?.station?names[d.station]:"Alta Vista Drive");
  setText("stationText",d?.station==="SE605"?"SCE weather station · Backup location":"SCE weather station");
  const badge=$("statusBadge");badge.className="status-badge "+(demo?"demo":mode);badge.textContent=demo?"Sample":{primary:"Reporting",backup:"Backup station",stale:"Last available",waiting:"Connecting",unavailable:"Unavailable"}[mode]||"Unavailable";
- setText("refreshState",demo?"Sample data":interrupted?"Connection interrupted":d?"Page checked "+timeOnly(d.as_of)+" PT":"Connecting…");$("refreshState").classList.toggle("problem",interrupted||mode==="stale"||mode==="unavailable");
+ setText("refreshState",demo?"Sample data":interrupted?"Connection interrupted":d?(staticPreview?"Data collected ":"Page checked ")+timeOnly(d.as_of)+" PT":"Connecting…");$("refreshState").classList.toggle("problem",interrupted||mode==="stale"||mode==="unavailable");
  for(const f of ["temp","wind","gust","humidity"])setText(f,rounded(r[f==="temp"?"temperature":f]));
  setText("observationTime",r.time?(demo?"Sample observation":mode==="stale"?"Last observation":"Observed")+" "+stamp(r.time):mode==="waiting"?"Waiting for station data":"No recent station reading available");
  const window24=(d?.history||[]).filter(x=>Date.parse(x.time)>=Date.parse(d?.as_of)-24*3600000);
@@ -137,7 +137,7 @@ function draw(){
 }
 async function poll(){
  if(inFlight)return;inFlight=true;
- try{const res=await fetch("/api/weather",{cache:"no-store",signal:AbortSignal.timeout(12000)});if(!res.ok)throw Error("Connection");const next=await res.json();if(!next.as_of||!Array.isArray(next.history)||!Array.isArray(next.stations))throw Error("Data");live=next;interrupted=false;try{localStorage.setItem("foothill-last-v16",JSON.stringify(next))}catch{}}
+ try{const res=await fetch(staticPreview?"data/weather.json":"api/weather",{cache:"no-store",signal:AbortSignal.timeout(12000)});if(!res.ok)throw Error("Connection");const next=await res.json();if(!next.as_of||!Array.isArray(next.history)||!Array.isArray(next.stations))throw Error("Data");live=next;interrupted=staticPreview&&Date.now()-Date.parse(next.as_of)>60*60000;try{localStorage.setItem("foothill-last-v16",JSON.stringify(next))}catch{}}
  catch{interrupted=true}finally{inFlight=false;if(!demo)render()}
 }
 function renderOutlook(f,now){
@@ -156,6 +156,8 @@ document.querySelectorAll("[data-metric]").forEach(b=>b.onclick=()=>{metric=b.da
  
 window.addEventListener("resize",()=>{draw()});document.addEventListener("visibilitychange",()=>{if(!document.hidden)poll()});
 try{const cached=JSON.parse(localStorage.getItem("foothill-last-v16")||"null");if(cached?.as_of&&Array.isArray(cached.history)&&Array.isArray(cached.stations)&&Date.now()-Date.parse(cached.as_of)<7*86400000){live=cached;interrupted=true}}catch{}
- if("serviceWorker" in navigator)navigator.serviceWorker.register("/sw.js").catch(()=>{});
+ if(!staticPreview&&"serviceWorker" in navigator)navigator.serviceWorker.register("sw.js").catch(()=>{});
  if(new URLSearchParams(location.search).get("sample")==="1"){demo=true;sample=makeSample()}
- render();poll();setInterval(poll,15000);
+ render();poll();setInterval(poll,staticPreview?60000:15000);
+
+if(new URLSearchParams(location.search).get("sample")==="1")document.getElementById("fireNav").href="fire.html?sample=1";

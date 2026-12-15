@@ -1,5 +1,9 @@
 {
   "synoptic_token": "",
   "nws_contact": "",
-  "refresh_seconds": 300
+  "refresh_seconds": 300,
+  "fems_station_id": "",
+  "fems_station_name": "",
+  "fems_fuel_model": "",
+  "fems_observation_type": ""
 }
