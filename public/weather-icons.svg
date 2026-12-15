@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg">
+  <symbol id="temperature" viewBox="0 0 48 48">
+    <g stroke="currentColor" stroke-width="2.2" fill="none" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M19 28V10a5 5 0 0 1 10 0v18a9 9 0 1 1-10 0Z"/>
+      <path d="M24 17v16M33 12h5m-5 7h3"/>
+      <circle cx="24" cy="35.5" r="4.5" fill="currentColor" stroke="none"/>
+      <path d="M39 26l3-2m-3 9h4" opacity=".55"/>
+    </g>
+  </symbol>
+  <symbol id="wind" viewBox="0 0 48 48">
+    <g stroke="currentColor" stroke-width="2.4" fill="none" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M5 18h26a6 6 0 1 0-6-6M4 25h34a5 5 0 1 0-5-5M9 32h14a5.5 5.5 0 1 1-5.5 5.5"/>
+      <path d="M5 11h9M7 39h5" opacity=".55"/>
+    </g>
+  </symbol>
+  <symbol id="gust" viewBox="0 0 48 48">
+    <g stroke="currentColor" stroke-width="2.4" fill="none" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M5 15h21l-5-5m5 5-5 5M8 25h33l-6-6m6 6-6 6M5 35h24l-5-5m5 5-5 5"/>
+      <path d="M31 8v4M37 10v4" opacity=".5"/>
+    </g>
+  </symbol>
+  <symbol id="humidity" viewBox="0 0 48 48">
+    <g stroke="currentColor" stroke-width="2.2" fill="none" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M24 4c-5.4 8.4-15 18.3-15 27a15 15 0 0 0 30 0C39 22.3 29.4 12.4 24 4Z" fill="currentColor" fill-opacity=".12"/>
+      <path d="M16 30a8 8 0 0 0 4.5 7.5" opacity=".7"/>
+      <path d="m22 33 8-10"/>
+      <circle cx="22" cy="24" r="2"/>
+      <circle cx="30" cy="32" r="2"/>
+    </g>
+  </symbol>
+  <symbol id="rain" viewBox="0 0 48 48">
+    <g stroke="currentColor" stroke-width="2.2" fill="none" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M12 27a7 7 0 0 1 0-14 11 11 0 0 1 21-1 7.5 7.5 0 0 1 2 15H12Z" fill="currentColor" fill-opacity=".12"/>
+      <path d="m15 33-3 5m12-5-3 5m12-5-3 5"/>
+    </g>
+  </symbol>
+  <symbol id="mountain" viewBox="0 0 48 48"><g fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M4 37 18 10 29 28 35 18 44 37Z" fill="currentColor" fill-opacity=".12"/><path d="m13 20 5 4 5-5m7 8 5 3 3-5"/><path d="M4 42h40" opacity=".5"/></g></symbol>
+</svg>
