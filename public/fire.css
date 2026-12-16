@@ -21,3 +21,14 @@
 .fire-grid{align-items:start}
 .season-inspector{margin:5px 0;padding:7px 10px;background:#efe6d0;border-radius:5px}
 .season-chart svg:focus-visible{outline:2px solid #82916b;outline-offset:3px}
+
+.fire-patterns{margin:15px 0 10px;border-top:1px solid #d8caad;padding-top:12px}
+.fire-patterns summary{font-size:13px;font-weight:700;color:#375d4c;cursor:pointer}
+.fire-pattern-grid{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin:14px 0}
+.fire-pattern-grid article{min-width:0;background:#f5ecda;border:1px solid #e0d2b7;border-radius:5px;padding:12px}
+.fire-pattern-grid h3{font-size:15px;color:#31584a}
+.fire-pattern-grid svg{display:block;width:100%;height:auto;margin-top:10px}
+.fuel-change{padding:8px 10px;background:#e8ebd9;color:#435e48;font-size:12px;line-height:1.5;border-radius:4px;margin-top:8px}
+.santa-ana{margin-top:10px;border-top:1px solid #ded2b8;padding:10px 0 2px;color:#405e4e}
+.santa-ana strong{font-size:12px}.santa-ana a{font-size:11px;font-weight:700;color:#385b48}
+@media(max-width:600px){.fire-pattern-grid{grid-template-columns:1fr;gap:8px}.fire-pattern-grid article{padding:10px}}

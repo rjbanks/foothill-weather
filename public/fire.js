@@ -26,7 +26,7 @@ function stamp(r){return r?.time?fmt(r.time)+" PT":"Not reported"}
 function stateText(s){return demo?"Sample":s==="reporting"||s==="primary"||s==="backup"||s==="ok"?"Reported":s==="stale"||s==="cached"?"Last available":"Unavailable"}
 function renderAlerts(){
  const a={...(data?.alerts||{})},out=$("alerts");out.replaceChildren();if(!demo&&(!a.checked||Date.now()-Date.parse(a.checked)>15*60000))a.state="unavailable";a.alerts=(a.alerts||[]).filter(r=>Date.parse(r.expires)>Date.now());$("official").classList.toggle("warning",!demo&&!interrupted&&a.alerts?.length>0);
- $("bulletin").hidden=true;
+ $("bulletin").hidden=true;$("santaAna").hidden=true;$("santaAnaExcerpt").hidden=true;
  if(demo){txt("alertText","Sample preview · official alerts are not checked in sample mode.");txt("alertScope","");return}
  if(interrupted||a.state==="unavailable"||!a.state){txt("alertText","NWS alert status is unavailable. Check official alerts directly.");}
  else if(a.state==="waiting"){txt("alertText","Checking National Weather Service…")}
@@ -39,7 +39,14 @@ function renderAlerts(){
   if(interrupted||a.state==="unavailable")el.prepend(node("p","subtle","Last available alert; current status unverified."));
   out.append(el)
  }
- const bulletin=data?.bulletin;if(bulletin?.text){$("bulletin").hidden=false;txt("bulletinTime",(bulletin.state==="ok"&&!interrupted?"Issued ":"Last available · issued ")+fmt(bulletin.issued)+" PT · Los Angeles/Oxnard regional bulletin");txt("bulletinText",bulletin.text)}
+ const bulletin=data?.bulletin;
+ if(bulletin?.text&&bulletin.issued&&Date.now()-Date.parse(bulletin.issued)<=48*hour&&!interrupted){
+  const paras=bulletin.text.split(/\n\s*\n/),relevant=paras.filter(p=>/santa ana/i.test(p));
+  $("santaAna").hidden=false;
+  const excerpt=relevant.find(p=>p.trim().length<=1100);if(excerpt){$("santaAnaExcerpt").hidden=false;txt("santaAnaQuote",excerpt.trim())}
+  txt("santaAnaText",relevant.length?"NWS Los Angeles/Oxnard regional discussion · "+fmt(bulletin.issued)+" PT. Santa Ana winds are mentioned in the issued bulletin below. Read the complete discussion for context.":"The issued NWS regional bulletin does not specifically mention Santa Ana winds. This is not an all-clear.");
+ }else {$("santaAna").hidden=false;txt("santaAnaText","No current NWS regional bulletin available for this summary. See the official outlook for agency reporting.");}
+ if(bulletin?.text){$("bulletin").hidden=false;txt("bulletinTime",(bulletin.state==="ok"&&!interrupted?"Issued ":"Last available · issued ")+fmt(bulletin.issued)+" PT · Los Angeles/Oxnard regional bulletin");txt("bulletinText",bulletin.text)}
  txt("alertScope",a.checked?"Checked "+fmt(a.checked)+" PT · "+(a.checkedPoints||[]).length+" of 5 point locations · "+(a.state==="ok"&&!interrupted?"Not a regional all-clear.":"Coverage incomplete."):"Point checks cover selected station locations, not the full 20-mile area.");
 }
 function vegetation(target,type){
@@ -149,6 +156,11 @@ function renderFuel(station){
  const series=demo||official?[{key:"mc1",color:"#b57d42"},{key:"mc10",color:"#6e854d"},{key:"mc100",color:"#50879b"},{key:"mc1000",color:"#524f72"}]:[{key:"fuel",color:colors.fuel}];
  const future=official&&!interrupted&&feed.state==="ok"&&Date.now()-Date.parse(feed.checked)<3*hour?(fm.forecast||[]).filter(r=>ts(r)>Date.now()):[];
  if(official||demo){renderFuelOutlook(rows,future)}else lineChart("fuelTrend",rows,series,{height:115,minimum:20,label:"Fuel moisture history (%)"});
+ $("fuelChange").hidden=true;
+ if((official||demo)&&latest&&has(latest.mc10)){
+  const then=rows.filter(r=>has(r.mc10)&&Math.abs(ts(r)-(ts(latest)-24*hour))<=65*60000).sort((a,b)=>Math.abs(ts(a)-(ts(latest)-24*hour))-Math.abs(ts(b)-(ts(latest)-24*hour)))[0];
+  if(then){const delta=+(latest.mc10-then.mc10).toFixed(1);$("fuelChange").hidden=false;txt("fuelChange",(demo?"Sample · ":"Official model · ")+"10-hour fuel moisture "+(delta===0?"unchanged":Math.abs(delta)+" percentage points "+(delta<0?"lower":"higher"))+" than about 24 hours earlier.")}
+ }
  const legend=$("fuelLegend");legend.replaceChildren();if(official){legend.append(node("span",null,"Solid: historical model · Dashed: official forecast"))}else if(demo){for(const [i,s] of series.entries()){const l=node("span"),mark=node("i");mark.style.background=s.color;l.append(mark,document.createTextNode(["1h","10h","100h","1,000h"][i]));legend.append(l)}}else {legend.append(node("span",null,"Measured wood moisture · %"))}
  txt("fuelSource",demo?"NFDRS4 engine · synthetic inputs, example parameters":official?"USFS FEMS · "+fm.station+" · fuel model "+feed.model:"RAWS wood moisture · "+(station?.name||stationNames[$("station").value]));
  txt("fuelNote",demo?"Calculated by the bundled USFS engine using fictional weather. Not a station observation.":official?"FEMS report "+stamp(latest)+" · "+stateText(interrupted||Date.now()-ts(latest)>3*hour?"cached":fm.state)+". Agency quality code: "+(latest.quality||"not supplied")+". Modeled, not measured. Model Y is the feed selection, not locally calibrated.":"The wood sensor reports an estimate of dead vegetation moisture. Other fuel sizes require official model data; unavailable values stay blank."+ (has(observed)?" Last report: "+stamp(station.current)+".":""));
@@ -229,6 +241,29 @@ function season(){
  const month=data.rain30||{};txt("rain30",has(month.total)?month.total.toFixed(2)+" in":"—");txt("rain30Note",month.end?(has(month.total)?(demo?"Sample":month.state==="ok"&&!interrupted?"Reported":"Last available")+" · through "+fmt(month.end,{month:"short",day:"numeric",hour:"numeric"})+" PT":month.count+" of 720 hourly reports · incomplete"):"Complete 720-hour gauge record required");
  const el=$("rainPlot");el.replaceChildren();const hours=rain?.hours||[];if(hours.length){const svg=d3.select(el).append("svg").attr("viewBox","0 0 200 56").attr("role","img").attr("aria-label","Hourly rainfall reading bars");let y=d3.scaleLinear().domain([0,Math.max(.05,d3.max(hours,r=>r.precipitation)||0)]).range([48,3]);svg.selectAll("rect").data(hours).join("rect").attr("x",(r,i)=>i*8.2+1).attr("width",6).attr("y",r=>has(r.precipitation)?Math.min(46,y(r.precipitation)):3).attr("height",r=>has(r.precipitation)?Math.max(2,48-y(r.precipitation)):45).attr("fill",r=>has(r.precipitation)?"#5d90a6":"none").attr("stroke",r=>has(r.precipitation)?"none":"#cbbd9b").append("title").text(r=>fmt(r.time)+": "+(has(r.precipitation)?r.precipitation+" in":"Missing"));}
 }
+function firePatterns(){
+ if(!$("firePatterns").open||!data)return;
+ const station=data.stations?.[$("station").value]||{},n=Date.parse(data.as_of),rows=(station.history||[]).filter(r=>Number.isFinite(ts(r))&&ts(r)<=n);
+ const nights=FoothillSolar.bands(n-7*24*hour,n).filter(b=>!b.day&&b.start>n-7*24*hour&&b.end<n);
+ const points=nights.map(b=>{const reports=rows.filter(r=>ts(r)>=b.start&&ts(r)<b.end&&has(r.humidity)),expected=Math.max(1,Math.ceil((b.end-b.start)/hour)),coverage=new Set(reports.map(r=>Math.floor(ts(r)/hour))).size;return {...b,peak:d3.max(reports,r=>r.humidity),coverage,expected,complete:coverage>=expected-1}});const last=points.at(-1);
+ txt("recoverySummary",last&&has(last.peak)?val(last.peak,"%")+" highest reported · last completed night"+(last.complete?"":" · partial coverage"):"No completed-night humidity readings available.");
+ const recover=$("recoveryPlot");recover.replaceChildren();const w=widthOf("recoveryPlot"),h=139,l=36,r=w-7,b=h-24,top=10;
+ const rx=d3.scaleBand(points.map((d,i)=>i),[l,r]).padding(.3),y=d3.scaleLinear([0,100],[b,top]);
+ const svg=d3.select(recover).append("svg").attr("viewBox",`0 0 ${w} ${h}`).attr("role","img").attr("aria-label","Highest reported humidity each recent completed night");
+ const ax=svg.append("g").attr("transform",`translate(${l},0)`).call(d3.axisLeft(y).ticks(2).tickFormat(v=>v+"%").tickSize(-(r-l)));ax.select(".domain").remove();ax.selectAll("line").attr("stroke",colors.grid).attr("stroke-dasharray","2 3");ax.selectAll("text").attr("fill","#536b5b");
+ const bars=svg.selectAll("rect").data(points).join("rect").attr("x",(d,i)=>rx(i)).attr("width",rx.bandwidth()).attr("y",d=>has(d.peak)?Math.min(b-1,y(d.peak)):b-8).attr("height",d=>has(d.peak)?Math.max(1,b-y(d.peak)):8).attr("fill",d=>has(d.peak)?d.complete?"#558899":"#adbdba":"none").attr("stroke",d=>!has(d.peak)||!d.complete?"#91a59d":"none").attr("stroke-dasharray",d=>!d.complete?"2 2":null).attr("rx",2);
+ bars.append("title").text(d=>fmt(d.end,{month:"short",day:"numeric"})+" · "+val(d.peak,"%")+" · "+d.coverage+" reported hours");
+ svg.selectAll(".night-label").data(points).join("text").attr("class","night-label").attr("x",(d,i)=>rx(i)+rx.bandwidth()/2).attr("y",h-6).attr("text-anchor","middle").attr("font-size",10).attr("fill","#536b5b").text(d=>fmt(d.end,{day:"numeric"}));
+ const grid=$("persistencePlot");grid.replaceChildren();const end=Math.floor(n/hour)*hour,actual=rows.filter(r=>has(r.wind)&&ts(r)>=end-24*hour&&ts(r)<end),by=d3.group(actual,r=>Math.floor(ts(r)/hour)*hour),bins=Array.from({length:24},(_,i)=>{const t=end-(24-i)*hour,v=by.get(t)||[];return{t,count:v.length,speed:d3.median(v,r=>r.wind)}});
+ let run=0,max=0;for(const v of bins){run=has(v.speed)&&v.speed>=10?run+1:0;max=Math.max(max,run)}
+ const count=bins.filter(d=>has(d.speed)).length;txt("persistenceSummary",count?max+" consecutive "+(max===1?"hour":"hours")+" with median reported wind ≥10 mph · "+count+"/24 hours reported":"No wind readings in the last 24 completed hours.");
+ const pw=widthOf("persistencePlot"),ps=d3.select(grid).append("svg").attr("viewBox",`0 0 ${pw} 139`).attr("role","img").attr("tabindex","0").attr("aria-label","Last 24 completed hours of observed wind, arrow keys inspect");
+ const px=d3.scaleBand(bins.map((d,i)=>i),[4,pw-4]).padding(.12),wmax=Math.max(15,d3.max(bins,d=>d.speed)||0),py=d3.scaleLinear([0,wmax],[110,12]);
+ const tiles=ps.selectAll("rect").data(bins).join("rect").attr("x",(d,i)=>px(i)).attr("y",d=>has(d.speed)?Math.min(108,py(d.speed)):96).attr("width",px.bandwidth()).attr("height",d=>has(d.speed)?Math.max(2,110-py(d.speed)):14).attr("fill",d=>!has(d.speed)?"none":d.speed>=10?"#a67137":"#7fa295").attr("stroke",d=>has(d.speed)?"none":"#c7bba2").attr("stroke-dasharray",d=>has(d.speed)?null:"2 2").attr("rx",2);tiles.append("title").text(d=>fmt(d.t)+" PT · "+val(d.speed," mph")+" · "+d.count+" readings");
+ ps.selectAll(".wind-time").data(bins.filter((d,i)=>i%6===0)).join("text").attr("class","wind-time").attr("x",d=>px(bins.indexOf(d))).attr("y",129).attr("font-size",10).attr("fill","#546b5d").text(d=>fmt(d.t,{hour:"numeric"}));
+ let j=23;function pick(i){j=Math.max(0,Math.min(23,i));const d=bins[j];tiles.attr("stroke-width",(d,k)=>k===j?2:1).attr("stroke",(d,k)=>k===j?"#345548":has(d.speed)?"none":"#c7bba2");txt("persistenceSummary",fmt(d.t)+" PT · "+val(d.speed," mph")+" median · "+d.count+" reports")};
+ tiles.on("pointerenter pointerdown",(_,d)=>pick(bins.indexOf(d)));ps.on("focus",()=>pick(j)).on("keydown",e=>{if(["ArrowLeft","ArrowRight","Home","End"].includes(e.key)){e.preventDefault();pick(e.key==="Home"?0:e.key==="End"?23:j+(e.key==="ArrowLeft"?-1:1))}});
+}
 function render(){
  if(!data)return;
  const n=demo?Date.parse(data.as_of):Date.now(),sid=$("station").value,s=data.stations?.[sid]||{},r=s.current||{},fc=data.forecasts?.[sid]||{};
@@ -240,7 +275,7 @@ function render(){
  timeline();renderFuel(s);txt("roseTitle",s.name||stationNames[sid]);let c=compareStation($("compare").value);txt("compareTitle",c.name||"Comparison station");
  const rs=roseStats(s.history||[],n),rc=roseStats(c.history||[],n),roseMax=Math.max(.25,Math.ceil(Math.max(rs.max,rc.max)*4)/4);
  txt("roseScale","Past 24 hours · incoming wind direction · outer ring = "+Math.round(roseMax*100)+"% of directional readings");
- txt("windRoseDetails",rose("windRose",rs,roseMax,"windRoseDetails"));txt("windRoseCompareDetails",rose("windRoseCompare",rc,roseMax,"windRoseCompareDetails"));renderProfile();season()
+ txt("windRoseDetails",rose("windRose",rs,roseMax,"windRoseDetails"));txt("windRoseCompareDetails",rose("windRoseCompare",rc,roseMax,"windRoseCompareDetails"));renderProfile();season();firePatterns()
 }
 async function refresh(){
  if(demo||busy)return;busy=true;
@@ -251,7 +286,8 @@ async function refresh(){
 $("station").addEventListener("change",()=>{selectedTime=null;render()});$("compare").addEventListener("change",render);$("sampleSite").addEventListener("change",season);
 document.querySelectorAll("[data-range]").forEach(b=>b.addEventListener("click",()=>{range=+b.dataset.range;selectedTime=null;document.querySelectorAll("[data-range]").forEach(x=>x.setAttribute("aria-pressed",String(x===b)));render()}));
 vegetation($("woodIcon"),"twig");
-let resize;window.addEventListener("resize",()=>{clearTimeout(resize);resize=setTimeout(()=>{if(data){timeline();renderFuel(data.stations?.[$("station").value]);season()}},160)});
+$("firePatterns").addEventListener("toggle",firePatterns);
+let resize;window.addEventListener("resize",()=>{clearTimeout(resize);resize=setTimeout(()=>{if(data){timeline();renderFuel(data.stations?.[$("station").value]);season();firePatterns()}},160)});
 if(demo){$("sampleBanner").hidden=false;$("weatherNav").href="./?sample=1";$("brandNav").href="./?sample=1";data=makeSample();
  fetch("fire-model-sample.json").then(r=>r.json()).then(d=>{if(d.kind==="synthetic")modelSample=d.rows.map(r=>({...r,time:iso(Math.floor(Date.now()/hour)*hour+r.offsetHours*hour)}));render()}).catch(()=>render());render();
 }else{refresh();setInterval(refresh,staticPreview?60000:15000)}

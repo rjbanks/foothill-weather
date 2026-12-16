@@ -385,3 +385,29 @@ footer{margin-top:24px;font-size:12px;color:var(--muted);line-height:1.5}
 .rhythm-reading{margin:7px 0 0;padding:8px 10px;background:#eee4ce;border-radius:5px;color:#3c5b49;font-size:12px;min-height:34px}
 @media(max-width:880px){.rhythm-grid.rhythm-compare{grid-template-columns:1fr}}
 @media(max-width:520px){.chart-wrap{height:280px}.rhythm-head h3{font-size:16px}.rhythm-head p{font-size:11px}.rhythm-key{min-width:85px;font-size:10px}.rhythm-hour,.rhythm-date{font-size:9px}}
+
+/* Signature weather graphics: quiet, tactile and useful. */
+.daylight-journey{display:block;width:100%;height:auto;max-height:108px;margin-top:6px}
+.daylight-caption{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:11px;color:#536c5a;padding:0 5px 7px}
+.daylight-caption strong{color:#426351}
+.archive-link{color:#426451;font-weight:700;text-decoration:underline;text-underline-offset:3px}
+.fingerprint{margin:12px 0;border-top:1px solid #d8cbb0;padding-top:12px}
+.fingerprint summary{cursor:pointer;color:#355a49;font-size:13px;font-weight:700}
+.fingerprint svg{display:block;width:100%;height:auto;margin:8px 0}
+.fingerprint svg text{font:11px Inter,system-ui,sans-serif;fill:#54685d}
+.wind-pattern{display:grid;grid-template-columns:1fr minmax(160px,44%);align-items:center;gap:18px;border-top:1px solid #d8cbb0;margin:14px 0;padding-top:14px}
+.wind-pattern h3{font-size:18px;color:#2a5142;margin:0 0 4px}
+.wind-pattern p{font-size:12px;color:#53685a}
+.wind-pattern-key{display:flex;flex-wrap:wrap;gap:9px;font-size:11px;color:#53685a;margin-top:10px}
+.wind-pattern-key i{display:inline-block;width:9px;height:9px;margin-right:4px;border-radius:2px}
+#windPatternPlot svg{width:100%;max-height:210px;display:block}
+#windPatternPlot svg:focus-visible,.fingerprint svg:focus-visible{outline:2px solid #78906b;outline-offset:3px}
+.wind-pattern[hidden],.fingerprint[hidden]{display:none}
+.heading-art[data-motion=cloud] img{animation:cloud-drift 32s ease-in-out infinite alternate}
+.heading-art[data-motion=rain]::before{content:"";position:absolute;inset:0;z-index:1;background:repeating-linear-gradient(112deg,transparent 0 30px,#cbe0d730 31px 32px,transparent 33px 58px);background-size:130px 100px;pointer-events:none;animation:rain-drift 2.5s linear infinite}
+.heading-art[data-motion=night]::before{content:"";position:absolute;inset:0;z-index:1;background:radial-gradient(circle at 18% 20%,#fff4c8 0 1px,transparent 2px),radial-gradient(circle at 55% 12%,#fff4c8 0 1px,transparent 2px),radial-gradient(circle at 82% 24%,#fce6b6 0 1px,transparent 2px);animation:stars-breathe 7s ease-in-out infinite alternate;pointer-events:none}
+@keyframes cloud-drift{from{transform:scale(1.025) translateX(-.7%)}to{transform:scale(1.05) translateX(.7%)}}
+@keyframes rain-drift{from{background-position:0 0}to{background-position:30px 100px}}
+@keyframes stars-breathe{from{opacity:.12}to{opacity:.6}}
+@media(prefers-reduced-motion:reduce){.heading-art[data-motion] img,.heading-art[data-motion]::before{animation:none!important}}
+@media(max-width:520px){.wind-pattern{grid-template-columns:1fr;gap:4px}.daylight-caption{font-size:10px}.site-nav>div{gap:20px}}

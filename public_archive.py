@@ -205,3 +205,31 @@ def finish(archive):
     fire_weather.PUBLIC_FIELDS["rows"]=sorted(samples,key=lambda r:r["time"])
     fire_weather.rain30_from_hydro(at)
     return {key:len(archive.recent(key,365 if SPECS[key][3]=="sample" else 31 if key.startswith("rainfall/") else 7)) for key in SPECS}
+
+def audit(archive):
+    """Fail closed on schema, duplicates, mismatched paired files; log source
+    freshness/coverage, without exposing configuration. Check recent months on
+    each collector run; git's archive branch preserves previous versions."""
+    result={}
+    for key,(sid,source,fields,typ) in SPECS.items():
+        if sid in SCE_STATIONS and not archive.allow_sce:continue
+        rows=archive.recent(key,31)
+        if len({identity(key,r) for r in rows})!=len(rows):raise ValueError("Duplicate archive records: "+key)
+        for m in sorted({r["time"][:7] for r in rows}):
+            json_rows=archive.load_month(key,m)
+            csv_path=archive.path(key,m).with_suffix(".csv")
+            if not csv_path.exists():raise ValueError("Missing paired CSV: "+key)
+            with csv_path.open() as f:
+                reader=csv.DictReader(f);csv_rows=list(reader)
+            if reader.fieldnames!=["time","station","source",*fields] or len(csv_rows)!=len(json_rows):
+                raise ValueError("CSV/JSON mismatch: "+key)
+            for j,c in zip(json_rows,csv_rows):
+                if any(c.get(k)!=("" if v is None else str(v)) for k,v in j.items()):raise ValueError("CSV/JSON content mismatch: "+key)
+        latest=rows[-1]["time"] if rows else None
+        # Timestamp and observed hourly coverage (rather than made-up uptime SLA).
+        if typ=="timestamp":
+            timestamps=[fire_weather.stamp(r["time"]) for r in rows]
+            hours=len({t.replace(minute=0,second=0,microsecond=0) for t in timestamps if t>=archive.at-dt.timedelta(hours=24)})
+        else:hours=None
+        result[key]={"records_31d":len(rows),"latest":latest,"reporting_hours_24h":hours}
+    return result

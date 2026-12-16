@@ -86,10 +86,12 @@ function render(){
  setText("localCompareTime",r.time?(demo?"Sample observation":mode==="stale"?"Last observation":"Observed")+" "+stamp(r.time):"No recent local reading");
  const now=Date.now(),solar=FoothillSolar.times(now),day=now>=solar.rise&&now<solar.set;
  setText("sunrise",timeOnly(solar.rise));setText("sunset",timeOnly(solar.set));$("sunPosition").hidden=!day;if(day)$("sunPosition").style.left=(100*(now-solar.rise)/(solar.set-solar.rise))+"%";
+ if(typeof FoothillVisuals!=="undefined")FoothillVisuals.daylight(now,solar);
  const conditions={"clear":"Clear","partly-cloudy":"Partly cloudy","overcast":"Overcast","rain":"Rain","fog":"Fog","snow":"Snow"};
  const condition=day&&mm==="primary"&&Object.hasOwn(conditions,mr.condition)?mr.condition:null;
  const season=FoothillExperience.season(now),seasonArt=season==="summer"?"canyon-landscape.webp":"art/season-"+season+".webp";
  const art=condition&&condition!=="clear"?"art/"+condition+".webp":!day?"art/night.webp":seasonArt;
+ $("weatherArt").parentElement.dataset.motion=!day?"night":condition==="rain"?"rain":condition==="partly-cloudy"||condition==="overcast"?"cloud":"calm";
  if($("weatherArt").getAttribute("src")!==art)$("weatherArt").setAttribute("src",art);
  const moon=FoothillExperience.moon(now);setText("moonLabel",moon.label);setText("moonPercent","~"+moon.illumination+"% illuminated");
  const rr=14,ellipse=Math.abs(2*moon.illumination/100-1)*rr;
@@ -134,6 +136,7 @@ function draw(){
  const d=data(),chosen=locationMode==="mountain"?d?.mountain:locationMode==="hill"?d?.hill:d;
  CanyonCharts.elevation();
  CanyonCharts.render(chosen,metric,{demo,mode:displayMode(d),stamp,rounded,metrics,fmtDate,local:d,location:locationMode,mountain:d?.mountain,rain:d?.rain?.gauges?.[0],rangeHours,localName:d?.station?names[d.station]:"Canyon"});
+ if(typeof FoothillVisuals!=="undefined"){FoothillVisuals.wind(d,metric,{location:locationMode,rangeHours});FoothillVisuals.fingerprint(d,metric,{location:locationMode,rangeHours});}
 }
 async function poll(){
  if(inFlight)return;inFlight=true;
@@ -154,6 +157,7 @@ document.querySelectorAll("[data-metric]").forEach(b=>b.onclick=()=>{metric=b.da
  document.querySelectorAll("[data-range]").forEach(b=>b.onclick=()=>{rangeHours=+b.dataset.range;render()});
  $("chartLocation").onchange=()=>{locationMode=$("chartLocation").value;if(locationMode==="hill")metric="temperature";render()};
  
+$("fingerprint").addEventListener("toggle",()=>{if($("fingerprint").open)draw()});
 window.addEventListener("resize",()=>{draw()});document.addEventListener("visibilitychange",()=>{if(!document.hidden)poll()});
 try{const cached=JSON.parse(localStorage.getItem("foothill-last-v16")||"null");if(cached?.as_of&&Array.isArray(cached.history)&&Array.isArray(cached.stations)&&Date.now()-Date.parse(cached.as_of)<7*86400000){live=cached;interrupted=true}}catch{}
  if(!staticPreview&&"serviceWorker" in navigator)navigator.serviceWorker.register("sw.js").catch(()=>{});

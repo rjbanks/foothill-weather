@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Build static review site from supported public feeds, never publish local config or archives."""
 import argparse, concurrent.futures, json, os, pathlib, shutil
-import server, supplemental, forecast, fire_weather, public_archive
+import server, supplemental, forecast, fire_weather, public_archive, historical
 ROOT=pathlib.Path(__file__).resolve().parent
 
 def build(out,archive_root=None):
@@ -18,6 +18,7 @@ def build(out,archive_root=None):
         archive.at=server.utcnow()
         counts=public_archive.finish(archive)
         print("Public archive record counts:",json.dumps(counts,sort_keys=True))
+        print("Public archive integrity:",json.dumps(public_archive.audit(archive),sort_keys=True))
     out.mkdir(parents=True,exist_ok=True)
     shutil.copytree(ROOT/'public',out,dirs_exist_ok=True)
     (out/'deployment.js').write_text('window.FOOTHILL_STATIC=true;\n')
@@ -25,7 +26,9 @@ def build(out,archive_root=None):
     at=server.utcnow();weather=server.snapshot(at);fire={**fire_weather.snapshot(at,include_private_field_samples=False),'weather':weather}
     # Only supported public field samples; private local imports are excluded.
     (out/'data').mkdir(exist_ok=True)
-    for name,d in [('weather',weather),('fire-weather',fire)]:
+    history=historical.from_archive(archive) if archive else historical.from_live(at,weather)
+    if archive:historical.save_derived(archive,history)
+    for name,d in [('weather',weather),('fire-weather',fire),('history',history)]:
         (out/'data'/f'{name}.json').write_text(json.dumps(d,allow_nan=False,separators=(',',':')))
     print('Static review output:',out,'FEMS:',fire['fems']['state'],'field samples:',fire['field_feed']['state'],len(fire['live_fuel']),'weather:',weather['mode'],'alerts:',fire['alerts']['state'])
 

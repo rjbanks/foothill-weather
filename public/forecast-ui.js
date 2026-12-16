@@ -29,6 +29,10 @@
   const phrases=[];
   if(t)phrases.push(t.delta>=2?"Temperatures have risen "+t.delta+"°F in about 3 hours":t.delta<=-2?"Temperatures have fallen "+Math.abs(t.delta)+"°F in about 3 hours":"Temperatures have been fairly steady");
   if(finite(r.wind))phrases.push(r.wind===0?"winds were calm at the last report":"wind was "+Math.round(r.wind)+" mph"+(w&&Math.abs(w.delta)>=2?(w.delta>0?", stronger than earlier":", lighter than earlier"):""));
+  // Only describe recorded six-hour range when all six hourly bins have reports.
+  const anchor=Math.floor(Date.parse(r.time)/H)*H,recent=(d.history||[]).filter(x=>finite(x.wind)&&Date.parse(x.time)>=anchor-6*H&&Date.parse(x.time)<anchor);
+  const bins=new Set(recent.map(x=>Math.floor(Date.parse(x.time)/H)));
+  const windIndex=phrases.findIndex(p=>p.startsWith("wind"));if(windIndex>=0&&bins.size===6&&recent.every(x=>x.wind<10))phrases[windIndex]="all reported winds in the past six completed hours were below 10 mph";
   if(h&&Math.abs(h.delta)>=3)phrases.push("humidity "+(h.delta>0?"rose ":"fell ")+Math.abs(h.delta)+" percentage points");
   const body=phrases.length?phrases.join("; ")+".":"Only the reported values below are available.";
   return {headline,detail:body[0].toUpperCase()+body.slice(1),temperature:t,wind:w,humidity:h,yesterday:y};

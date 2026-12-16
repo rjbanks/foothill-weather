@@ -1,4 +1,4 @@
-# Foothill Weather — v1.9
+# Foothill Weather — v2.0
 A local community weather and wildfire-conditions observatory for Sierra Madre and the nearby San Gabriel foothills. This is an **independent, read-only prototype**, not an emergency alerting service or a prediction of ignition, fire spread, arrival time, or evacuation needs. The v1.6.1 everyday-weather design is preserved; this version adds a separate Fire Modeling page. No maps, public modeling controls, user accounts or analytics. A separate static GitHub Pages review build is supported. Canyon Fire Ready is untouched.
 
 ## Try it on your Mac
@@ -81,3 +81,11 @@ For local testing of the public collector without writing to GitHub: `python bui
 - Seven-day hourly median heatmaps in Pacific time for temperature, humidity and wind. Shared color scale when comparing stations; hatched cells are missing observations, blank outlined cells are outside the time window.
 - Redesigned station comparison, coordinated wind/humidity/wood moisture timeline, four common-scale FEMS modeled fuel-moisture plots, comparable wind-direction roses, and seasonal field sample dots.
 - Pointer and keyboard inspection uses reported values; no infilling of missing data, fire danger rating, or public model inputs.
+
+## v2.0 — Foothill weather intelligence
+- Weather: illustrated daylight journey, subtle condition-led motion (reduced motion supported), incoming-wind compass and optional observed hour-of-day profiles. Use the existing seven-day range to reveal the latter.
+- History: dedicated read-only 30-day, 90-day and 365-day daily observation-range explorer. Station and provider series remain distinct. Daily metrics describe recorded values only, not full-day estimates. Sierra Madre gauge totals use Pacific calendar days with exact hourly coverage including DST; incomplete months and water years show only recorded subtotals. A dry-day count covers consecutive completed days with less than 0.01 inch.
+- Regional rainfall reference: NOAA NCEI Pasadena (USC00046719) 1991–2020 standard monthly precipitation normals, optional context only, not a local normal or a current-year record. Differences are available only for fully reported local months.
+- Fire: actual overnight peak humidity and wind-hour persistence, and reported 24-hour model fuel-moisture change. The 10 mph chart threshold is only a descriptive display threshold, never a fire danger rating. Santa Ana context points to the official regional NWS bulletin and SAWTi outlook; no independent threat score.
+- Every Pages run checks the recent public JSON/CSV archive pairs and duplicate identities and logs last-report timestamps and report-hour coverage. Existing public collector backfill windows close recent gaps where reports become available. The independent weather-data branch retains Git history as recovery points and auto-updated derived summary files under data/summaries (history.json, weather-daily.csv, rainfall-daily.csv, rainfall-monthly.csv). No multi-year historical observations are synthesized.
+- Future community stations must use an explicitly authorized, allowlisted station/source and independently validated units/timestamps, and must not be silently substituted for Alta Vista or North Lima Street. No uninstalled sensor is represented as live data.
