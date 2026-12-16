@@ -1,0 +1,5 @@
+time,station,source,sample_id,sample_date,site,species,moisture
+2026-10-13T00:00:00Z,497,LA County field samples via USFS FEMS,535644,2026-10-13,Glendora Ridge,Chamise,69.28
+2026-10-13T00:00:00Z,497,LA County field samples via USFS FEMS,535677,2026-10-13,Glendora Ridge,Hoaryleaf ceanothus,66.42
+2026-10-26T00:00:00Z,497,LA County field samples via USFS FEMS,540099,2026-10-26,Glendora Ridge,Chamise,77.78
+2026-10-26T00:00:00Z,497,LA County field samples via USFS FEMS,540132,2026-10-26,Glendora Ridge,Hoaryleaf ceanothus,75.5

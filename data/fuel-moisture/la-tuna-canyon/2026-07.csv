@@ -1,0 +1,4 @@
+time,station,source,sample_id,sample_date,site,species,moisture
+2026-07-08T00:00:00Z,676,LA County field samples via USFS FEMS,551224,2026-07-08,La Tuna Canyon,Chamise,69.64
+2026-07-08T00:00:00Z,676,LA County field samples via USFS FEMS,551226,2026-07-08,La Tuna Canyon,Black sage,92.7
+2026-07-20T00:00:00Z,676,LA County field samples via USFS FEMS,513338,2026-07-20,La Tuna Canyon,Chamise,69.42
