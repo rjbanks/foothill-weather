@@ -1,5 +1,6 @@
 import datetime as dt
 import unittest
+from unittest.mock import patch
 import server as s
 
 AT=dt.datetime(2026,12,15,20,tzinfo=dt.timezone.utc)
@@ -35,6 +36,15 @@ class WeatherTests(unittest.TestCase):
         self.assertEqual(list(out),["SE597"])
         self.assertEqual(out["SE597"][-1]["wind"],0)
         self.assertIsNone(out["SE597"][-1]["gust"])
+    def test_nws_week_pagination_and_no_external_redirect(self):
+        def item(hour):
+            return {"properties":{"station":"https://api.weather.gov/stations/SE597","timestamp":s.iso(AT-dt.timedelta(hours=hour)),"temperature":{"value":20,"unitCode":"wmoUnit:degC"}}}
+        responses=[{"features":[item(1)],"pagination":{"next":"https://api.weather.gov/stations/SE597/observations?cursor=2"}},{"features":[item(100)],"pagination":{"next":"https://example.com/stations/SE597/observations"}}]
+        with patch.object(s,"request_json",side_effect=responses) as request:
+            result=s.fetch_nws("SE597",AT,168)
+        self.assertEqual(len(result),2)
+        self.assertEqual(request.call_count,2)
+        self.assertEqual(result[0]["time"],s.iso(AT-dt.timedelta(hours=100)))
     def test_nws_reject_wrong_station(self):
         def obs(sid):return {"properties":{"station":"https://api.weather.gov/stations/"+sid,"timestamp":s.iso(AT),"temperature":{"value":20,"unitCode":"wmoUnit:degC"},"windSpeed":{"value":0,"unitCode":"wmoUnit:km_h-1"}}}
         rows=s.parse_nws({"features":[obs("SE597"),obs("SE605")]},s.PRIMARY,AT)
