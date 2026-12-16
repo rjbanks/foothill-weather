@@ -1,4 +1,4 @@
-# Foothill Weather — v2.1
+# Foothill Weather — v2.1.1
 A local community weather and wildfire-conditions observatory for Sierra Madre and the nearby San Gabriel foothills. This is an **independent, read-only prototype**, not an emergency alerting service or a prediction of ignition, fire spread, arrival time, or evacuation needs. The v1.6.1 everyday-weather design is preserved; this version adds a separate Fire Modeling page. No maps, public modeling controls, user accounts or analytics. A separate static GitHub Pages review build is supported. Canyon Fire Ready is untouched.
 
 ## Try it on your Mac
@@ -98,3 +98,6 @@ For local testing of the public collector without writing to GitHub: `python bui
 - Forecast verification: each UTC hour retains the NWS forecast captured closest to 24 hours ahead within 18–30 hours; frozen at validity. Independent archive data/forecast/nws-foothills with JSON/CSV and data/summaries/forecast-verification files; pairs use only Alta Vista matched within 20 minutes, active source kept separate. 30-day error and wind-range comparisons require at least 24 matching reports. No retrospective forecast reconstruction. Temperature scatter compares actual pairs, not interpolated observations.
 - Future community stations must follow the existing explicit source/station allowlist, timestamp/unit validation, source-separated public archives and documented permission. No unconnected sensor appears in public reporting.
 - Official endpoint documentation: https://www.weather.gov/documentation/services-web-api and https://aviationweather.gov/help/data/.
+
+## v2.1.1 — About
+A standalone, public-facing guide explains fire modeling, measured versus modeled and forecast data, fuel moisture response classes, official indices and the limits of the site. No changes to observation sources, models, archives or the scheduled collection workflow.

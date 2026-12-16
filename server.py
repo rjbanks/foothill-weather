@@ -305,7 +305,7 @@ class Handler(SimpleHTTPRequestHandler):
             self.send_header("Content-Length",str(len(body)))
             self.end_headers()
             self.wfile.write(body)
-        elif urllib.parse.urlsplit(self.path).path in ("/","/index.html","/fire.html","/history.html","/history.js","/history.css","/visuals.js","/week.js","/fire.css","/fire.js","/deployment.js","/fire-model-sample.json","/style.css","/app.js","/charts.js","/solar.js","/forecast-ui.js","/manifest.webmanifest","/sw.js","/icon-192.png","/icon-512.png","/art/season-spring.webp","/art/season-autumn.webp","/art/season-winter.webp","/art/partly-cloudy.webp","/art/overcast.webp","/art/rain.webp","/art/fog.webp","/art/night.webp","/art/snow.webp","/vendor/d3.v7.min.js","/vendor/D3-LICENSE.txt","/canyon-mark.png","/canyon-landscape.webp","/weather-icons.svg","/fonts/Inter-Regular.ttf","/fonts/Inter-Bold.ttf","/fonts/Inter-OFL.txt"):
+        elif urllib.parse.urlsplit(self.path).path in ("/","/index.html","/fire.html","/history.html","/about.html","/about.css","/history.js","/history.css","/visuals.js","/week.js","/fire.css","/fire.js","/deployment.js","/fire-model-sample.json","/style.css","/app.js","/charts.js","/solar.js","/forecast-ui.js","/manifest.webmanifest","/sw.js","/icon-192.png","/icon-512.png","/art/season-spring.webp","/art/season-autumn.webp","/art/season-winter.webp","/art/partly-cloudy.webp","/art/overcast.webp","/art/rain.webp","/art/fog.webp","/art/night.webp","/art/snow.webp","/vendor/d3.v7.min.js","/vendor/D3-LICENSE.txt","/canyon-mark.png","/canyon-landscape.webp","/weather-icons.svg","/fonts/Inter-Regular.ttf","/fonts/Inter-Bold.ttf","/fonts/Inter-OFL.txt"):
             super().do_GET()
         else:
             self.send_error(404)

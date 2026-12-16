@@ -32,3 +32,6 @@
 .santa-ana{margin-top:10px;border-top:1px solid #ded2b8;padding:10px 0 2px;color:#405e4e}
 .santa-ana strong{font-size:12px}.santa-ana a{font-size:11px;font-weight:700;color:#385b48}
 @media(max-width:600px){.fire-pattern-grid{grid-template-columns:1fr;gap:8px}.fire-pattern-grid article{padding:10px}}
+
+/* Missing-report chart placeholders must stay in their own chart, not cover navigation. */
+.fire-page .chart-empty{position:static;inset:auto}
