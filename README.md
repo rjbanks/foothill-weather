@@ -1,4 +1,4 @@
-# Foothill Weather — v2.0
+# Foothill Weather — v2.1
 A local community weather and wildfire-conditions observatory for Sierra Madre and the nearby San Gabriel foothills. This is an **independent, read-only prototype**, not an emergency alerting service or a prediction of ignition, fire spread, arrival time, or evacuation needs. The v1.6.1 everyday-weather design is preserved; this version adds a separate Fire Modeling page. No maps, public modeling controls, user accounts or analytics. A separate static GitHub Pages review build is supported. Canyon Fire Ready is untouched.
 
 ## Try it on your Mac
@@ -89,3 +89,12 @@ For local testing of the public collector without writing to GitHub: `python bui
 - Fire: actual overnight peak humidity and wind-hour persistence, and reported 24-hour model fuel-moisture change. The 10 mph chart threshold is only a descriptive display threshold, never a fire danger rating. Santa Ana context points to the official regional NWS bulletin and SAWTi outlook; no independent threat score.
 - Every Pages run checks the recent public JSON/CSV archive pairs and duplicate identities and logs last-report timestamps and report-hour coverage. Existing public collector backfill windows close recent gaps where reports become available. The independent weather-data branch retains Git history as recovery points and auto-updated derived summary files under data/summaries (history.json, weather-daily.csv, rainfall-daily.csv, rainfall-monthly.csv). No multi-year historical observations are synthesized.
 - Future community stations must use an explicitly authorized, allowlisted station/source and independently validated units/timestamps, and must not be silently substituted for Alta Vista or North Lima Street. No uninstalled sensor is represented as live data.
+
+## v2.1 — The Week Ahead and seasonal almanac
+- Official NWS 12-hour periods for the seven-day view, separate official hourly periods for selectable day details. Daytime high and following-night low do not imply a civil-day minimum. Expired/missing periods remain blank; no inferred forecasts.
+- Interactive daily rainfall calendar, including distinct missing/partial/complete cells, trace amounts and Pacific-time calendar boundaries.
+- Illustrated latest four chronological meteorological seasons, with actual reported Alta Vista temperatures and Sierra Madre rain gauge subtotals, not invented climatology.
+- Optional Mount Wilson METAR extension: dew point, explicitly coded altimeter setting, reported visibility (including bounds), cloud ceiling above the station, and reported altimeter change. Extra fields have their own allowlisted archive dataset; old weather schema remains unchanged. Near-contemporaneous temperature differences are descriptive, not a confirmed atmospheric inversion or snow level.
+- Forecast verification: each UTC hour retains the NWS forecast captured closest to 24 hours ahead within 18–30 hours; frozen at validity. Independent archive data/forecast/nws-foothills with JSON/CSV and data/summaries/forecast-verification files; pairs use only Alta Vista matched within 20 minutes, active source kept separate. 30-day error and wind-range comparisons require at least 24 matching reports. No retrospective forecast reconstruction. Temperature scatter compares actual pairs, not interpolated observations.
+- Future community stations must follow the existing explicit source/station allowlist, timestamp/unit validation, source-separated public archives and documented permission. No unconnected sensor appears in public reporting.
+- Official endpoint documentation: https://www.weather.gov/documentation/services-web-api and https://aviationweather.gov/help/data/.

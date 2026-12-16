@@ -17,6 +17,12 @@ try:
   pg.locator('#fingerprintPlot svg').focus();pg.keyboard.press('ArrowLeft');assert 'median' in pg.locator('#fingerprintReading').inner_text()
   pg.locator('nav a[href="history.html"]').click();pg.wait_for_function("document.querySelector('#archiveStatus').textContent.includes('Archive updated') || document.querySelector('#archiveStatus').textContent.includes('Last available')")
   assert pg.locator('#archivePlot svg').count()==1
+  assert pg.locator('#rainCalendar button').count()>=28
+  assert pg.locator('.almanac-card').count()==4
+  pg.locator('#rainCalendar button:not([disabled])').first.click()
+  assert 'hourly reports' in pg.locator('#calendarReading').inner_text() or 'No archived day' in pg.locator('#calendarReading').inner_text()
+  pg.locator('#verificationDetail summary').click();assert pg.locator('#verificationPlot svg').count()==1
+  pg.locator('#verificationDetail summary').click()
   for days in [90,365,30]:
    pg.locator(f"[data-days='{days}']").click();assert pg.locator('#archiveMetrics').inner_text().find(' / '+str(days))>=0
   pg.locator('#archiveStation').select_option('both');assert 'Mount Wilson' in pg.locator('#archiveLegend').inner_text()

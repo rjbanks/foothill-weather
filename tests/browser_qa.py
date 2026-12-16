@@ -98,7 +98,16 @@ with sync_playwright() as p:
     page.goto(url+"/?sample=1");page.wait_for_function("document.querySelector('#statusBadge').textContent==='Sample'")
     page.locator("#chartLocation").select_option("local")
     assert page.locator("#demoBanner").is_visible()
-    assert page.locator("#forecastState").inner_text()=="Sample forecast"
+    assert page.locator("#weekState").inner_text()=="Sample forecast"
+    assert page.locator(".week-day").count()==7
+    assert page.locator("#weekSelectedPeriods").is_visible()
+    page.locator("#hourlyDetail summary").click()
+    assert page.locator("#hourlyForecastPlot svg").count()==1
+    page.locator("#hourlyDetail summary").click()
+    page.locator(".week-day").nth(2).click()
+    assert page.locator(".week-day").nth(2).get_attribute("aria-pressed")=="true"
+    page.locator(".week-day").first.click()
+    page.locator("#weekGrid").screenshot(path="/tmp/fw21-week.png")
     assert page.locator(".outlook-period strong").all_inner_texts()==["54°F","68°F","55°F"]
     assert page.locator("#yesterdayComparison").is_visible()
     page.locator("[data-range='168']").click()
@@ -162,7 +171,7 @@ with sync_playwright() as p:
     sample.update(station="SE597",mode="primary",current={"temperature":68,"wind":0,"gust":12,"humidity":37,"direction":0,"time":s.iso(n)})
     page.reload();page.wait_for_function("document.querySelector('#temp').textContent==='68'")
     page.wait_for_function("navigator.serviceWorker.controller !== null",timeout=15000)
-    assert page.evaluate("caches.has('foothill-static-v2.0')")
+    assert page.evaluate("caches.has('foothill-static-v2.1')")
     page.unroute("**/api/weather")
     page.context.set_offline(True)
     page.reload(timeout=15000)

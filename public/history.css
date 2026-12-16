@@ -26,3 +26,35 @@
 @media(max-width:800px){.archive-head{flex-direction:column}.archive-section{padding:16px}.archive-chart-tools{flex-wrap:wrap}.archive-controls{width:100%}}
 @media(max-width:520px){.archive-metric{padding:10px 9px}.archive-metric h3{font-size:10px}.archive-metric strong{font-size:23px}.archive-metric small{font-size:10px}.archive-metrics{gap:5px}.archive-plot svg text{font-size:10px}.archive-section{padding:12px}.archive-controls{gap:6px}.archive-controls select{font-size:12px}.archive-chart-tools h3{font-size:15px}}
 @media(max-width:420px){.archive-metrics{grid-template-columns:1fr;gap:7px}.archive-metric{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:1px 10px;align-items:center;padding:10px 12px}.archive-metric h3{font-size:12px}.archive-metric strong{grid-row:1/3;grid-column:2;margin:0;white-space:nowrap;font-size:25px}.archive-metric small{grid-column:1;font-size:11px}}
+
+.rain-calendar-section{margin:21px 0 12px;border-top:1px solid #d9ccb2;padding-top:17px}
+.calendar-head{align-items:center;margin-bottom:12px}
+.calendar-head h3{font:700 21px/1.15 var(--display);color:#315747}
+.calendar-controls{display:flex;align-items:center;gap:5px}
+.calendar-controls select,.calendar-controls button{background:#f9f1de;color:#315747;font:700 12px Inter,system-ui;border:1px solid #c5b89c;border-radius:4px;padding:8px 9px}
+.calendar-controls button{font-size:19px;line-height:1;cursor:pointer}.calendar-controls button:disabled{opacity:.4;cursor:default}
+.rain-calendar{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px;max-width:840px;margin:auto}
+.cal-weekday{font-size:11px;text-align:center;font-weight:700;color:#66766a;padding:3px}
+.cal-day{min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;padding:9px 2px;min-height:53px;border:1px solid #dfd5bd;border-radius:5px;background:#f5ead4;color:#355a4b;font-family:inherit;cursor:pointer}
+.cal-day strong{font-size:14px}.cal-day span{font-size:10px;font-weight:600;white-space:nowrap}
+.cal-day.cal-future{opacity:.35;border-color:#e0d7c1;cursor:default;background:transparent}
+.cal-day.cal-missing,.calendar-legend .cal-missing{background:repeating-linear-gradient(135deg,#f5f0e3 0 4px,#d8d3c4 4px 5px)}
+.cal-day.cal-partial,.calendar-legend .cal-partial{background:repeating-linear-gradient(135deg,#e3ecdf 0 4px,#a8c0b2 4px 5px)}
+.cal-day.cal-dry,.calendar-legend .cal-dry{background:#e9e0ca}.calendar-legend .cal-rain{background:#729eae}
+.cal-day[aria-pressed=true],.cal-day:focus-visible{outline:2px solid #365a48;outline-offset:1px}
+.calendar-legend{display:flex;gap:12px;flex-wrap:wrap;justify-content:center;font-size:11px;color:#607063;margin:13px 0}
+.calendar-legend i{display:inline-block;width:12px;height:10px;vertical-align:middle;margin-right:4px;border:1px solid #c3bda9;border-radius:2px}
+.almanac-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:13px}
+.almanac-card{min-width:0;border:1px solid #ccbea0;background:#f5ead4;border-radius:5px;overflow:hidden}
+.almanac-card img{display:block;width:100%;aspect-ratio:1.9;object-fit:cover}
+.almanac-card>div{padding:12px}
+.almanac-card h3{font:700 23px/1.15 var(--display);color:#315748}
+.almanac-card p,.almanac-card small{color:#596b5e;font-size:11px;line-height:1.4;margin:6px 0;display:block}
+.almanac-values{border-top:1px solid #dccbac;padding-top:8px;margin-top:8px;display:grid;gap:7px}
+.almanac-values>div{display:flex;flex-direction:column;gap:3px}.almanac-values span{font-size:10px;color:#5a6b5d}.almanac-values strong{font-size:19px;color:#345b49;letter-spacing:-.025em}
+.verification-section summary{cursor:pointer;color:#38594c}
+.verification-section summary strong{font:700 clamp(20px,2.3vw,28px)/1.2 var(--display)}
+.verification-section summary small{display:block;margin:6px 0;font-size:12px;font-weight:400;color:#586e60}
+#verificationContent{margin-top:14px}#verificationMetrics{margin:12px 0}
+@media(max-width:850px){.almanac-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.calendar-head{flex-direction:row;flex-wrap:wrap}}
+@media(max-width:520px){.rain-calendar{gap:3px}.cal-day{padding:6px 1px;min-height:42px}.cal-day strong{font-size:12px}.cal-day span{font-size:8px}.cal-weekday{font-size:9px}.calendar-legend{gap:6px;font-size:10px}.almanac-grid{gap:6px}.almanac-card>div{padding:9px}.almanac-card h3{font-size:19px}.almanac-values strong{font-size:17px}.almanac-card p,.almanac-card small{font-size:10px}}

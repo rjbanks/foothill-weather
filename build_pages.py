@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Build static review site from supported public feeds, never publish local config or archives."""
 import argparse, concurrent.futures, json, os, pathlib, shutil
-import server, supplemental, forecast, fire_weather, public_archive, historical
+import server, supplemental, forecast, fire_weather, public_archive, historical, forecast_archive
 ROOT=pathlib.Path(__file__).resolve().parent
 
 def build(out,archive_root=None):
@@ -27,7 +27,10 @@ def build(out,archive_root=None):
     # Only supported public field samples; private local imports are excluded.
     (out/'data').mkdir(exist_ok=True)
     history=historical.from_archive(archive) if archive else historical.from_live(at,weather)
-    if archive:historical.save_derived(archive,history)
+    if archive:
+        print("Forecast records captured:",forecast_archive.capture(archive,forecast.STATE))
+        history["verification"]=forecast_archive.summarize(archive)
+        historical.save_derived(archive,history)
     for name,d in [('weather',weather),('fire-weather',fire),('history',history)]:
         (out/'data'/f'{name}.json').write_text(json.dumps(d,allow_nan=False,separators=(',',':')))
     print('Static review output:',out,'FEMS:',fire['fems']['state'],'field samples:',fire['field_feed']['state'],len(fire['live_fuel']),'weather:',weather['mode'],'alerts:',fire['alerts']['state'])

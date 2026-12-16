@@ -66,6 +66,29 @@ def metar_condition(r):
     if all(c in {"SKC","CLR"} for c in covers):return "clear"
     return None
 
+def atmosphere(r,dew):
+    # Decode the explicit METAR altimeter, visibility and ceiling groups.
+    # Ignore remarks, use units from the reported code, never infer visibility.
+    raw=r.get("rawOb")
+    text=raw.split(" RMK")[0] if isinstance(raw,str) else ""
+    alt=re.search(r"(?:^| )A(\d{4})(?: |$)",text)
+    altimeter=num(int(alt[1])/100,25,35) if alt else None
+    # P6SM / M1/4SM are bounds, not exact values. Preserve the bound.
+    vis=re.search(r"(?:^| )([PM]?)(?:(\d+) )?(\d+)(?:/(\d+))?SM(?: |$)",text)
+    vv=None;bound=None
+    if vis:
+        try:
+            v=(int(vis[2]) if vis[2] else 0)+int(vis[3])/(int(vis[4]) if vis[4] else 1)
+            vv=num(v,0,100);bound=1 if vis[1]=="P" else -1 if vis[1]=="M" else 0
+        except (ValueError,ZeroDivisionError):pass
+    if vv is None:bound=None
+    # AWC provides parsed cloud cover, but raw exact coded AGL hundreds avoids
+    # ambiguity about missing or below-station layers.
+    # use lookahead to retain adjacent cloud groups
+    layers=re.findall(r"(?:^| )(?:BKN|OVC|VV)(\d{3}|///)(?= |$)",text)
+    ceiling=min(int(x)*100 for x in layers) if layers and all(x.isdigit() for x in layers) else None
+    return {"dewpoint":round(dew*1.8+32,2) if dew is not None else None,"altimeter":altimeter,"visibility":vv,"visibilityBound":bound,"ceiling":ceiling}
+
 def parse_metar(data,now,hours=24):
     if not isinstance(data,list): raise ValueError("No METAR array")
     out={}
@@ -79,6 +102,7 @@ def parse_metar(data,now,hours=24):
              "humidity":rh(c,dew),"wind":round(speed*1.150779448,2) if speed is not None else None,
              "gust":round(gust*1.150779448,2) if gust is not None else None,"direction":num(r.get("wdir"),0,360)}
         row["condition"]=metar_condition(r)
+        row.update(atmosphere(r,dew))
         if any(row[f] is not None for f in FIELDS):out[iso(t)]=row
     return sorted(out.values(),key=lambda x:x["time"])
 def fetch_mountain(now,hours=24):

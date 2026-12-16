@@ -27,6 +27,7 @@ MET = ("temperature", "humidity", "wind", "gust", "direction")
 FIRE = (*fems_public.H, "kind", "quality")
 SPECS = {
     "weather/mount-wilson": ("KMWS", "NOAA Aviation Weather Center", (*MET, "condition"), "timestamp"),
+    "weather/mount-wilson-atmosphere": ("KMWS", "NOAA Aviation Weather Center", ("dewpoint","altimeter","visibility","visibilityBound","ceiling"), "timestamp"),
     "weather/upper-foothills": ("RWPC1", "NOAA HADS via Iowa Environmental Mesonet", ("temperature",), "timestamp"),
     "rainfall/sierra-madre": ("SIRC1", "NOAA HADS via Iowa Environmental Mesonet", ("hourly",), "timestamp"),
     "rainfall/upper-foothills": ("RWPC1", "NOAA HADS via Iowa Environmental Mesonet", ("hourly",), "timestamp"),
@@ -46,7 +47,7 @@ for sid,slug in SCE_STATIONS.items():
 
 def sce_key(sid):return "weather/"+SCE_STATIONS[sid]+("/synoptic" if server.TOKEN else "/nws")
 
-NUM_BOUNDS={"temperature":(-100,160), "humidity":(0,100), "wind":(0,200), "gust":(0,200), "direction":(0,360), "fuel":(0,300), "rain":(0,30), "hourly":(0,30), "moisture":(0,float("inf")), "gsi":(0,1), "kbdi":(0,800)}
+NUM_BOUNDS={"temperature":(-100,160), "dewpoint":(-148,140), "altimeter":(25,35), "visibility":(0,100), "visibilityBound":(-1,1), "ceiling":(0,60000), "humidity":(0,100), "wind":(0,200), "gust":(0,200), "direction":(0,360), "fuel":(0,300), "rain":(0,30), "hourly":(0,30), "moisture":(0,float("inf")), "gsi":(0,1), "kbdi":(0,800)}
 
 def iso(t):return t.astimezone(UTC).isoformat().replace("+00:00","Z")
 
@@ -154,6 +155,8 @@ def hydrate(archive):
         rows=stripped(archive.recent(sce_key(sid),7)) if archive.allow_sce else []
         server.STATES[sid]={"rows":rows,"state":"cached" if rows else "waiting","checked":None}
     mountain=stripped(archive.recent("weather/mount-wilson",7))
+    extra={r["time"]:r for r in stripped(archive.recent("weather/mount-wilson-atmosphere",7))}
+    mountain=[{**r,**extra.get(r["time"],{})} for r in mountain]
     supplemental.MOUNTAIN.update(rows=mountain,state="cached" if mountain else "waiting",checked=None)
     hydro={}
     for key in ("weather/upper-foothills","rainfall/sierra-madre","rainfall/upper-foothills"):
@@ -183,6 +186,7 @@ def finish(archive):
     if archive.allow_sce:
         for sid in server.STATIONS:archive.add(sce_key(sid),server.STATES[sid]["rows"])
     archive.add("weather/mount-wilson",supplemental.MOUNTAIN["rows"])
+    archive.add("weather/mount-wilson-atmosphere",supplemental.MOUNTAIN["rows"])
     for key,sid,field in (("weather/upper-foothills","RWPC1","temperature"),("rainfall/sierra-madre","SIRC1","hourly"),("rainfall/upper-foothills","RWPC1","hourly")):
         archive.add(key,[{"time":r["time"],field:r.get(field)} for r in supplemental.HYDRO["rows"] if r["id"]==sid])
     for sid,meta in fire_weather.STATIONS.items():

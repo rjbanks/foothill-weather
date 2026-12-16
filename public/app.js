@@ -18,8 +18,9 @@ function makeSample(){
  const hill=[{time:new Date(n-8*3600000).toISOString(),temperature:51,wind:null,gust:null,humidity:null,direction:null}];
  const forecastDay=FoothillExperience.day(n),hours=[];
  for(let t=Math.floor((n-24*3600000)/3600000)*3600000;t<n+48*3600000;t+=3600000){if(FoothillExperience.day(t)!==forecastDay)continue;const h=+FoothillExperience.parts(t).hour;const profile=h<12?[54,"Partly Cloudy",10]:h<18?[68,"Sunny",5]:[55,"Clear",0];hours.push({start:new Date(t).toISOString(),end:new Date(t+3600000).toISOString(),temperature:profile[0],description:profile[1],rainChance:profile[2]})}
- const ref=Date.parse(hours[0].start);
- return {forecast:{state:"sample",issued:new Date(ref).toISOString(),periods:hours},forecastDemoAt:ref,as_of:new Date(n).toISOString(),provider:"Fictional test data",station:"SE597",mode:"primary",current:history.at(-1),history,stations:[],
+ const ref=Date.parse(hours[0].start),weekly=[];
+ for(let j=0;j<7;j++){const start=new Date(ref+j*86400000);for(const daytime of [true,false]){const t=+start+(daytime?9:21)*3600000;weekly.push({start:new Date(t).toISOString(),end:new Date(t+12*3600000).toISOString(),temperature:daytime?68+j%3*3:50+j%4,description:j===3?"Rain Likely":daytime?"Sunny":"Clear",rainChance:j===3?60:0,windLow:5,windHigh:10,windDirection:"NW",daytime})}}
+ return {forecast:{state:"sample",issued:new Date(ref).toISOString(),periods:hours,daily:{state:"sample",issued:new Date(ref).toISOString(),periods:weekly}},forecastDemoAt:ref,as_of:new Date(n).toISOString(),provider:"Fictional test data",station:"SE597",mode:"primary",current:history.at(-1),history,stations:[],
   mountain:{station:"KMWS",mode:"primary",current:summit.at(-1),history:summit,as_of:new Date(n).toISOString()},
   hill:{station:"RWPC1",mode:"stale",current:hill[0],history:hill,as_of:new Date(n).toISOString()},
   rain:{gauges:[{id:"SIRC1",total:.12,end:new Date(Math.floor(n/3600000)*3600000).toISOString(),count:24,status:"reporting",hours:Array.from({length:24},(_,i)=>({time:new Date(Math.floor(n/3600000)*3600000-(23-i)*3600000).toISOString(),precipitation:i===10?.05:i===11?.07:0}))}]}};
@@ -97,6 +98,7 @@ function render(){
  const rr=14,ellipse=Math.abs(2*moon.illumination/100-1)*rr;
  $("moonLit").setAttribute("d",moon.illumination===0?"":moon.illumination===100?"M18 4 A14 14 0 1 1 17.99 4 Z":`M18 4 A14 14 0 0 ${moon.waxing?1:0} 18 32 A${ellipse.toFixed(3)} 14 0 0 ${(moon.illumination>=50)===moon.waxing?1:0} 18 4Z`);
  renderOutlook(d?.forecast,demo?d.forecastDemoAt:now);
+ if(typeof FoothillWeek!=="undefined"){FoothillWeek.render(d?.forecast,demo?d.forecastDemoAt:now,demo,interrupted);FoothillWeek.mountain(d,mode,mm,demo);$("forecastFallback").hidden=!$("weekGrid").hidden;}
 
  const g=d?.rain?.gauges?.[0];
  setText("rainTotal",has(g?.total)?g.total.toFixed(2):"—");
