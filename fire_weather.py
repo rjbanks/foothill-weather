@@ -1,7 +1,7 @@
 """Read-only fire-weather reporting. No warning decisions and no public modeling inputs."""
 import base64,csv,datetime as dt,io,json,math,os,pathlib,re,threading,urllib.request,urllib.parse
 from concurrent.futures import ThreadPoolExecutor
-import supplemental,history_store,forecast,fems_public
+import supplemental,history_store,forecast,fems_public,fems_field
 UTC=dt.timezone.utc
 ROOT=pathlib.Path(__file__).resolve().parent
 STATIONS={
@@ -135,6 +135,16 @@ def refresh_fems(config=None):
         with LOCK:FEMS.clear();FEMS.update(data)
     except Exception:
         with LOCK:FEMS.update(state="cached" if FEMS.get("stations") else "unavailable",checked=iso(at))
+PUBLIC_FIELDS={"state":"waiting","rows":[],"checked":None}
+def refresh_fields():
+    at=now()
+    try:
+        rows=fems_field.fetch(at)
+        with LOCK:PUBLIC_FIELDS.update(rows=rows,state="ok" if rows else "empty",checked=iso(at))
+    except Exception:
+        with LOCK:PUBLIC_FIELDS.update(state="cached" if PUBLIC_FIELDS["rows"] else "unavailable",checked=iso(at))
+def public_fields():
+    with LOCK:return {**PUBLIC_FIELDS,"rows":list(PUBLIC_FIELDS["rows"])}
 def field_samples(at):
     # Admin-only transcription/import of actual dated official field sample reports.
     path=ROOT/"data"/"official-live-fuel.json"
@@ -148,7 +158,7 @@ def field_samples(at):
             out.append({"time":iso(t),"moisture":v,"site":str(r["site"]),"species":str(r["species"]),"source":source})
         return sorted(out,key=lambda r:r["time"])[-2000:]
     except (OSError,ValueError,TypeError,KeyError,AttributeError):return []
-def snapshot(at):
+def snapshot(at,include_private_field_samples=True):
     with LOCK:
         raws={**RAWS,"rows":list(RAWS["rows"])};alerts={**ALERTS,"alerts":list(ALERTS["alerts"])}
         forecasts={k:{**v} for k,v in FORECASTS.items()};fems={**FEMS,"stations":{k:{**v} for k,v in FEMS.get("stations",{}).items()}};rain30=dict(RAIN30);bulletin=dict(BULLETIN)
@@ -173,7 +183,10 @@ def snapshot(at):
         last=stamp(d["rows"][-1]["time"]) if d["rows"] else None
         d["state"]="ok" if last and at-last<=dt.timedelta(hours=3) and fems["state"]=="ok" else "cached" if last else "unavailable"
         if fems["state"]!="ok" or not fems.get("checked") or at-stamp(fems["checked"])>dt.timedelta(hours=3):d["forecast"]=[]
-    return {"as_of":iso(at),"raws_checked":raws["checked"],"stations":stations,"alerts":alerts,"forecasts":forecasts,"fems":fems,"live_fuel":field_samples(at),"rain30":rain30,"bulletin":bulletin,
+    fields=public_fields()
+    live=fields.pop("rows")
+    if include_private_field_samples:live=sorted(live+field_samples(at),key=lambda r:r["time"])
+    return {"as_of":iso(at),"raws_checked":raws["checked"],"stations":stations,"alerts":alerts,"forecasts":forecasts,"fems":fems,"live_fuel":live,"field_feed":fields,"rain30":rain30,"bulletin":bulletin,
             "model":{"revision":"b0e72b6f4b5d0fb7fc83e01e25405cd8165a2552","state":"research_only"}}
 
 # Independent longest-window gauge record. No cumulative counter; every hour is required.

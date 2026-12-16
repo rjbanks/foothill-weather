@@ -1,6 +1,6 @@
 "use strict";
-const CACHE="foothill-static-v1.7.1";
-const assets=["/","/index.html","/fire.html","/fire.css","/fire.js?v=171","/fire-model-sample.json","/style.css","/app.js?v=171","/deployment.js","/charts.js","/solar.js","/forecast-ui.js","/manifest.webmanifest","/canyon-mark.png","/icon-192.png","/icon-512.png","/weather-icons.svg","/vendor/d3.v7.min.js","/fonts/Inter-Regular.ttf","/fonts/Inter-Bold.ttf","/canyon-landscape.webp",...["partly-cloudy","overcast","rain","fog","night","snow","season-spring","season-autumn","season-winter"].map(a=>"/art/"+a+".webp")];
+const CACHE="foothill-static-v1.7.2";
+const assets=["/","/index.html","/fire.html","/fire.css","/fire.js?v=172","/fire-model-sample.json","/style.css","/app.js?v=171","/deployment.js","/charts.js","/solar.js","/forecast-ui.js","/manifest.webmanifest","/canyon-mark.png","/icon-192.png","/icon-512.png","/weather-icons.svg","/vendor/d3.v7.min.js","/fonts/Inter-Regular.ttf","/fonts/Inter-Bold.ttf","/canyon-landscape.webp",...["partly-cloudy","overcast","rain","fog","night","snow","season-spring","season-autumn","season-winter"].map(a=>"/art/"+a+".webp")];
 self.addEventListener("install",e=>e.waitUntil(caches.open(CACHE).then(c=>c.addAll(assets)).then(()=>self.skipWaiting())));
 self.addEventListener("activate",e=>e.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(k=>k.startsWith("foothill-static-")&&k!==CACHE).map(k=>caches.delete(k)))).then(()=>self.clients.claim())));
 self.addEventListener("fetch",e=>{

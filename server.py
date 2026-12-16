@@ -238,6 +238,8 @@ def fire_forecast_collector():
             fire_weather.refresh_fems(CONFIG)
             fire_weather.refresh_bulletin(request_json)
         except Exception:pass
+        try:fire_weather.refresh_fields()
+        except Exception:pass
         time.sleep(1800)
 
 def snapshot(at=None):

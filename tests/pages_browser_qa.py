@@ -22,6 +22,13 @@ try:
         assert page.locator('#fuelTrend svg').count()==1
         for sid,name in [('CEKC1','Clear Creek'),('CHOC1','Chilao')]:
             page.locator('#station').select_option(sid);assert name in page.locator('#fuelSource').inner_text()
+        assert page.locator('#sampleSite option').count()==4
+        assert page.locator('#sampleSite').input_value()=='Glendora Ridge · Chamise'
+        assert page.locator('#seasonChart circle').count()>1
+        assert 'Latest sample:' in page.locator('#seasonNote').inner_text()
+        page.locator('#sampleSite').select_option(label='La Tuna Canyon · Black sage')
+        assert page.locator('#seasonChart circle').count()>1
+        assert 'Latest sample:' in page.locator('#seasonNote').inner_text()
         page.locator('#officialIndices summary').click();assert page.locator('#indexValues .index-item').count()==5
         page.set_viewport_size({'width':390,'height':844});page.wait_for_timeout(250);assert page.evaluate('document.documentElement.scrollWidth<=innerWidth')
         assert not errors,errors

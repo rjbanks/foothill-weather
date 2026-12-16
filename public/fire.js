@@ -2,6 +2,7 @@
 const $=id=>document.getElementById(id),demo=new URLSearchParams(location.search).get("sample")==="1",hour=3600000;
 const colors={wind:"#a45e36",humidity:"#42748d",fuel:"#74864e",grid:"#d9cdb3",ink:"#314c3e"};
 const fmt=(t,opts={month:"short",day:"numeric",hour:"numeric",minute:"2-digit"})=>new Intl.DateTimeFormat("en-US",{timeZone:"America/Los_Angeles",...opts}).format(new Date(t));
+const fieldDate=r=>fmt(r.time,{month:"short",day:"numeric",year:"numeric",...(r.sample_date?{timeZone:"UTC"}:{})});
 const iso=t=>new Date(t).toISOString(),has=v=>typeof v==="number"&&Number.isFinite(v),val=(v,u="")=>has(v)?Math.round(v)+u:"—",ts=r=>Date.parse(r.time),txt=(id,s)=>$(id).textContent=s;
 const stationNames={HNGC1:"Henninger Flats",CEKC1:"Clear Creek",CHOC1:"Chilao",KMWS:"Mount Wilson"};
 const staticPreview=window.FOOTHILL_STATIC===true;
@@ -113,11 +114,11 @@ function lineChart(id,rows,series,options={}){
  if(!valid.length){el.append(node("div","chart-empty",options.empty||"No reported values available"));return}
  const w=widthOf(id),h=options.height||135,l=38,r=12,top=10,b=28;
  let [min,max]=d3.extent(valid,ts);if(min===max){min-=hour;max+=hour}
- const x=d3.scaleTime().domain([new Date(min),new Date(max)]).range([l,w-r]),y=d3.scaleLinear().domain([0,Math.max(options.minimum||10,d3.max(valid,r=>d3.max(series,s=>has(r[s.key])?r[s.key]:0))||0)]).nice().range([h-b,top]);
+ const x=(options.months?d3.scaleUtc():d3.scaleTime()).domain([new Date(min),new Date(max)]).range([l,w-r]),y=d3.scaleLinear().domain([0,Math.max(options.minimum||10,d3.max(valid,r=>d3.max(series,s=>has(r[s.key])?r[s.key]:0))||0)]).nice().range([h-b,top]);
  const svg=d3.select(el).append("svg").attr("viewBox",`0 0 ${w} ${h}`).attr("role","img").attr("aria-label",options.label||"Moisture history");
  const ax=svg.append("g").attr("transform",`translate(${l},0)`).call(d3.axisLeft(y).ticks(3).tickSize(-(w-l-r)));ax.select(".domain").remove();ax.selectAll("line").attr("stroke",colors.grid);ax.selectAll("text").attr("fill","#637064");
- const bx=svg.append("g").attr("transform",`translate(0,${h-b})`).call(d3.axisBottom(x).ticks(w<400?3:5).tickFormat(t=>fmt(t,options.months?{month:"short"}:{month:"short",day:"numeric"})));bx.selectAll("text").attr("fill","#637064");bx.selectAll("line,path").attr("stroke",colors.grid);
- for(const s of series){if(options.points){svg.selectAll("none").data(valid.filter(r=>has(r[s.key]))).enter().append("circle").attr("cx",r=>x(new Date(r.time))).attr("cy",r=>y(r[s.key])).attr("r",4).attr("fill",s.color).append("title").text(r=>fmt(r.time,{month:"short",day:"numeric",year:"numeric"})+" · "+r[s.key]+"%")}else drawSeries(svg,rows,s.key,x,y,s.color,false,options.gap||100*60000);}
+ const bx=svg.append("g").attr("transform",`translate(0,${h-b})`).call(d3.axisBottom(x).ticks(w<400?3:5).tickFormat(t=>fmt(t,options.months?{month:"short",timeZone:"UTC"}:{month:"short",day:"numeric"})));bx.selectAll("text").attr("fill","#637064");bx.selectAll("line,path").attr("stroke",colors.grid);
+ for(const s of series){if(options.points){svg.selectAll("none").data(valid.filter(r=>has(r[s.key]))).enter().append("circle").attr("cx",r=>x(new Date(r.time))).attr("cy",r=>y(r[s.key])).attr("r",4).attr("fill",s.color).append("title").text(r=>fieldDate(r)+" · "+r[s.key]+"%")}else drawSeries(svg,rows,s.key,x,y,s.color,false,options.gap||100*60000);}
 }
 function renderFuel(station){
  const cards=$("fuelCards");cards.replaceChildren();
@@ -178,12 +179,12 @@ function renderProfile(){
  for(const [k,u,l] of [["temperature","°F","Temp."],["humidity","%","Humidity"],["wind"," mph","Wind"]]){const v=node("div","station-value",val(r[k],u));v.append(node("small",null,l));row.append(v)}list.append(row)}
 }
 function season(){
- const select=$("sampleSite"),prior=select.value,groups=d3.group(data?.live_fuel||[],r=>r.site+" · "+r.species);select.replaceChildren();
- if(!groups.size)select.append(new Option("No samples available",""));else for(const key of groups.keys())select.append(new Option(key,key));
+ const select=$("sampleSite"),prior=select.value,groups=d3.group(data?.live_fuel||[],r=>r.site+" · "+r.species),preferred="Glendora Ridge · Chamise";select.replaceChildren();
+ if(!groups.size)select.append(new Option("No samples available",""));else for(const key of [...groups.keys()].sort((a,b)=>a===preferred?-1:b===preferred?1:a.localeCompare(b)))select.append(new Option(key,key));
  if(groups.has(prior))select.value=prior;
- const rows=groups.get(select.value)||[];lineChart("seasonChart",rows,[{key:"moisture",color:"#6b854e"}],{points:true,months:true,minimum:100,height:145,empty:"Official dated field samples are not connected yet.",label:"Seasonal field sample moisture percent"});
- const latest=rows.at(-1);txt("seasonNote",latest?(demo?"Illustrative chamise samples, not agency reports.":"Latest sample: "+fmt(latest.time,{month:"long",day:"numeric",year:"numeric"})+" · "+latest.moisture+"%. Individual samples are not continuous measurements."):"No official sample values have been imported. No seasonal baseline is assumed.");
- if(latest&&!demo&&latest.source){const a=node("a",null," View official sample report ↗");a.href=latest.source;a.target="_blank";a.rel="noopener";$("seasonNote").append(a)}
+ const rows=groups.get(select.value)||[],feed=data?.field_feed||{};lineChart("seasonChart",rows,[{key:"moisture",color:"#6b854e"}],{points:true,months:true,minimum:100,height:145,empty:feed.state==="empty"?"No dated samples returned for these sites.":"Field samples temporarily unavailable.",label:"Seasonal field sample moisture percent"});
+ const latest=rows.at(-1);txt("seasonNote",latest?(demo?"Illustrative chamise samples, not agency reports.":"Latest sample: "+fieldDate(latest)+" · "+latest.moisture+"%. "+(feed.state==="cached"||interrupted?"Last available data. ":"")+"Each dot is a dated field measurement."):"No measurements to display.");
+ if(latest&&!demo&&latest.source){const a=node("a",null," Official data ↗");a.href=latest.source;a.target="_blank";a.rel="noopener";$("seasonNote").append(a)}
  const rain=data.weather?.rain?.gauges?.[0];txt("rain24",has(rain?.total)?rain.total.toFixed(2)+" in":"—");txt("rainNote",rain?.end?(demo?"Sample":rain.status==="reporting"&&!interrupted?"Reported":"Last available")+" 24h · "+fmt(rain.end)+" PT":"Complete 24-hour gauge record required");
  const month=data.rain30||{};txt("rain30",has(month.total)?month.total.toFixed(2)+" in":"—");txt("rain30Note",month.end?(has(month.total)?(demo?"Sample":month.state==="ok"&&!interrupted?"Reported":"Last available")+" · through "+fmt(month.end,{month:"short",day:"numeric",hour:"numeric"})+" PT":month.count+" of 720 hourly reports · incomplete"):"Complete 720-hour gauge record required");
  const el=$("rainPlot");el.replaceChildren();const hours=rain?.hours||[];if(hours.length){const svg=d3.select(el).append("svg").attr("viewBox","0 0 200 56").attr("role","img").attr("aria-label","Hourly rainfall reading bars");let y=d3.scaleLinear().domain([0,Math.max(.05,d3.max(hours,r=>r.precipitation)||0)]).range([48,3]);svg.selectAll("rect").data(hours).join("rect").attr("x",(r,i)=>i*8.2+1).attr("width",6).attr("y",r=>has(r.precipitation)?Math.min(46,y(r.precipitation)):3).attr("height",r=>has(r.precipitation)?Math.max(2,48-y(r.precipitation)):45).attr("fill",r=>has(r.precipitation)?"#5d90a6":"none").attr("stroke",r=>has(r.precipitation)?"none":"#cbbd9b").append("title").text(r=>fmt(r.time)+": "+(has(r.precipitation)?r.precipitation+" in":"Missing"));}
