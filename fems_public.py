@@ -1,7 +1,7 @@
 """Official FEMS Copy Data Link CSVs (public, no credentials).
 Named fuel model Y is the explicit public feed selection, not a locally validated catalog.
 """
-import csv, datetime as dt, io, math, urllib.request
+import csv, datetime as dt, io, math, urllib.request, urllib.parse
 UTC=dt.timezone.utc
 BASE='https://fems.fs2c.usda.gov/api/ext-climatology/'
 IDS={'45439':('HNGC1','Henninger Flats'),'45405':('CEKC1','Clear Creek'),'45436':('CHOC1','Chilao')}
@@ -48,8 +48,30 @@ def download(url):
     if len(raw)>2_000_000:raise ValueError('FEMS response too large')
     return raw.decode('utf-8-sig')
 
-def fetch(at):
-    hourly=parse(download(HOURLY),at);daily={};daily_state='unavailable'
+def observed_urls(at):
+    # Official FEMS TechNote 2025-09: date range, observation-only datasets.
+    start=at-dt.timedelta(days=7)
+    common={'stationIds':','.join(IDS),'dataFormat':'csv','dataset':'observation','fuelModels':MODEL}
+    hourly=BASE+'download-nfdr?'+urllib.parse.urlencode({**common,'startDate':iso(start.replace(microsecond=0)),'endDate':iso(at.replace(microsecond=0)),'dateTimeFormat':'UTC'},safe=',:')
+    today=at.astimezone(dt.timezone(dt.timedelta(hours=-8))).date()
+    daily=BASE+'download-nfdr-daily-summary/?'+urllib.parse.urlencode({**common,'startDate':today-dt.timedelta(days=7),'endDate':today},safe=',:')
+    return hourly,daily
+
+def fetch(at,backfill=False):
+    hourly={s[0]:[] for s in IDS.values()};daily={};daily_state='unavailable'
+    try:hourly=parse(download(HOURLY),at)
+    except Exception:pass
     try:daily=parse(download(DAILY),at,True);daily_state='ok' if any(daily.values()) else 'unavailable'
     except Exception:pass
+    if backfill:
+        for url,is_daily in zip(observed_urls(at),(False,True)):
+            try:
+                extra=parse(download(url),at,is_daily)
+                target=daily if is_daily else hourly
+                for sid,rows in extra.items():
+                    combined={(r['time'],r['kind']):r for r in target.get(sid,[])}
+                    combined.update({(r['time'],r['kind']):r for r in rows if r['kind']=='O'})
+                    target[sid]=sorted(combined.values(),key=lambda r:r['time'])
+                if is_daily and any(daily.values()):daily_state='ok'
+            except Exception:pass
     return {'state':'ok' if any(hourly.values()) else 'unavailable','checked':iso(at),'model':MODEL,'source':'FEMS Copy Data Link','dailyState':daily_state,'stations':{s:{'station':name,'rows':[r for r in hourly[s] if r['kind']=='O'],'forecast':[r for r in hourly[s] if r['kind']=='F'],'daily':daily.get(s,[])} for s,name in IDS.values()}}

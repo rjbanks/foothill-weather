@@ -12,12 +12,12 @@ def stamp(s):
         t=dt.datetime.fromisoformat(s.replace("Z","+00:00"))
         return t.astimezone(UTC) if t.tzinfo else None
     except (AttributeError,TypeError,ValueError):return None
-def merge(old,new,at,group=None):
+def merge(old,new,at,group=None,days=DAYS):
     unique={}
     for r in [*old,*new]:
         if not isinstance(r,dict):continue
         t=stamp(r.get("time"))
-        if t is None or not at-dt.timedelta(days=DAYS)<=t<=at:continue
+        if t is None or not at-dt.timedelta(days=days)<=t<=at:continue
         key=(r.get(group) if group else "",t)
         unique[key]=r
     return sorted(unique.values(),key=lambda r:r["time"])

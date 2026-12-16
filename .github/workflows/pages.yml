@@ -15,15 +15,39 @@ concurrency:
 jobs:
   build:
     runs-on: ubuntu-latest
+    permissions:
+      contents: write
     steps:
       - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Check out the independent public data archive
+        uses: actions/checkout@v4
+        with:
+          ref: weather-data
+          path: _archive
+          persist-credentials: true
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
       - name: Validate
         run: python -m unittest discover -s tests -v
       - name: Collect public source snapshots
-        run: python build_pages.py --output dist
+        env:
+          FOOTHILL_SCE_ARCHIVE: '1'
+          SYNOPTIC_TOKEN: ${{ secrets.SYNOPTIC_TOKEN }}
+        run: python build_pages.py --output dist --archive-root _archive
+      - name: Commit changed public CSV and JSON files
+        run: |
+          git -C _archive config user.name "foothill-weather[bot]"
+          git -C _archive config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          if [ -d _archive/data ]; then
+            git -C _archive add -- data
+            if ! git -C _archive diff --cached --quiet; then
+              git -C _archive commit -m "Update public weather archive"
+              git -C _archive push origin HEAD:weather-data
+            fi
+          fi
       - uses: actions/upload-pages-artifact@v3
         with:
           path: dist

@@ -163,7 +163,7 @@ function rose(id,rows,n){
  const peak=d3.max(records,r=>r.gust);
  return valid.length+" directional samples · "+calm+" calm"+(has(peak)?" · peak "+val(peak," mph"):"");
 }
-function compareStation(id){if(id==="KMWS")return {...data.weather?.mountain,name:"Mount Wilson",elevation:5725,state:data.weather?.mountain?.mode};if(id==="LOCAL")return {name:data.weather?.station==="SE605"?"North Lima St":"Alta Vista Drive",elevation:data.weather?.station==="SE605"?972:990,history:data.weather?.history||[],current:data.weather?.current,state:data.weather?.mode};return data.stations?.[id]||{}}
+function compareStation(id){if(id==="KMWS")return {...data.weather?.mountain,name:"Mount Wilson",elevation:5725,state:data.weather?.mountain?.mode};if(id==="LOCAL")return {name:data.weather?.station==="SE605"?"North Lima St":"Alta Vista",elevation:data.weather?.station==="SE605"?972:990,history:data.weather?.history||[],current:data.weather?.current,state:data.weather?.mode};return data.stations?.[id]||{}}
 function renderProfile(){
  const el=$("profile");el.replaceChildren();const svg=d3.select(el).append("svg").attr("viewBox","0 0 360 250").attr("preserveAspectRatio","xMidYMid slice");
  svg.append("rect").attr("width",360).attr("height",250).attr("fill","#eadcb7");svg.append("circle").attr("cx",286).attr("cy",53).attr("r",25).attr("fill","#d6a952");

@@ -20,7 +20,7 @@ from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 
 ROOT = pathlib.Path(__file__).resolve().parent
 PUBLIC = ROOT / "public"
-STATIONS = {"SE597": "Alta Vista Drive", "SE605": "North Lima Street"}
+STATIONS = {"SE597": "Alta Vista", "SE605": "North Lima Street"}
 PRIMARY, BACKUP = STATIONS
 FIELDS = {"temperature": "air_temp", "humidity": "relative_humidity", "wind": "wind_speed",
           "gust": "wind_gust", "direction": "wind_direction"}
@@ -93,18 +93,18 @@ def request_json(url, accept="application/json"):
     if not isinstance(parsed, dict): raise ValueError("Not an object")
     return parsed
 
-def normalize(rows, at):
+def normalize(rows, at, hours=24):
     """One row per observation time; no fill from another time or station."""
     out = {}
     for row in rows:
         t = parse_time(row.get("time"))
-        if not t or t > at + dt.timedelta(minutes=2) or t < at - dt.timedelta(hours=24):
+        if not t or t > at + dt.timedelta(minutes=2) or t < at - dt.timedelta(hours=hours):
             continue
         if any(row.get(k) is not None for k in FIELDS):
             out[iso(t)] = {**{k: row.get(k) for k in FIELDS}, "time": iso(t)}
     return sorted(out.values(), key=lambda x: x["time"])
 
-def parse_synoptic(payload, at):
+def parse_synoptic(payload, at, hours=24):
     if payload.get("SUMMARY", {}).get("RESPONSE_CODE") != 1:
         raise ValueError("Provider did not return observations")
     stations = {}
@@ -128,10 +128,10 @@ def parse_synoptic(payload, at):
                 values = arrays.get(field, [])
                 row[field] = convert(field, values[i] if i < len(values) else None, units.get(key))
             rows.append(row)
-        stations[sid] = normalize(rows, at)
+        stations[sid] = normalize(rows, at, hours)
     return stations
 
-def parse_nws(payload, sid, at):
+def parse_nws(payload, sid, at, hours=24):
     fields = {"temperature":"temperature","humidity":"relativeHumidity","wind":"windSpeed","gust":"windGust","direction":"windDirection"}
     if not isinstance(payload.get("features"), list): raise ValueError("No observations response")
     rows = []
@@ -144,16 +144,32 @@ def parse_nws(payload, sid, at):
             q = p.get(key) or {}
             row[field] = convert(field, q.get("value"), q.get("unitCode")) if isinstance(q,dict) else None
         rows.append(row)
-    return normalize(rows, at)
+    return normalize(rows, at, hours)
 
-def fetch_nws(sid, at):
-    url = "https://api.weather.gov/stations/" + sid + "/observations?" + urllib.parse.urlencode({"start":iso(at-dt.timedelta(hours=24)), "end":iso(at), "limit":500})
-    return parse_nws(request_json(url, "application/geo+json"), sid, at)
+def fetch_nws(sid, at, hours=24):
+    endpoint = "/stations/" + sid + "/observations"
+    url = "https://api.weather.gov" + endpoint + "?" + urllib.parse.urlencode({"start":iso(at-dt.timedelta(hours=hours)), "end":iso(at), "limit":500})
+    rows=[];seen=set()
+    # Follow only the official same-station NWS pagination URLs, never arbitrary links.
+    for _ in range(10):
+        if url in seen:break
+        seen.add(url)
+        try:data=request_json(url, "application/geo+json")
+        except Exception:
+            if rows:break
+            raise
+        rows.extend(parse_nws(data,sid,at,hours))
+        nxt=data.get("pagination",{}).get("next")
+        if not isinstance(nxt,str):break
+        u=urllib.parse.urlsplit(nxt)
+        if u.scheme!="https" or u.netloc!="api.weather.gov" or u.path!=endpoint or u.fragment:break
+        url=nxt
+    return normalize(rows,at,hours)
 
-def fetch_synoptic(at):
-    q = {"stid":",".join(STATIONS),"recent":1440,"token":TOKEN,
+def fetch_synoptic(at,hours=24):
+    q = {"stid":",".join(STATIONS),"recent":hours*60,"token":TOKEN,
          "vars":",".join(FIELDS.values()),"units":"english,speed|mph","qc":"on","qc_checks":"sl_range_check","qc_remove_data":"on","obtimezone":"utc"}
-    return parse_synoptic(request_json("https://api.synopticdata.com/v2/stations/timeseries?"+urllib.parse.urlencode(q)), at)
+    return parse_synoptic(request_json("https://api.synopticdata.com/v2/stations/timeseries?"+urllib.parse.urlencode(q)), at,hours)
 
 def choose(stations, at):
     """Fallback is the whole station, only when primary has no fresh usable report."""
@@ -178,18 +194,18 @@ def load_state(sid):
     return {"rows":rows,"state":"cached" if rows else "waiting","checked":None}
 STATES = {s:load_state(s) for s in STATIONS}
 
-def refresh():
+def refresh(history_hours=24):
     at = utcnow()
     results = {}
     if TOKEN:
         try:
-            found = fetch_synoptic(at)
+            found = fetch_synoptic(at,history_hours)
             results = {sid:("ok",found.get(sid,[])) for sid in STATIONS}
         except Exception:
             results = {sid:("error",None) for sid in STATIONS}
     else:
         with ThreadPoolExecutor(max_workers=2) as pool:
-            pending = {sid:pool.submit(fetch_nws,sid,at) for sid in STATIONS}
+            pending = {sid:pool.submit(fetch_nws,sid,at,history_hours) for sid in STATIONS}
             for sid,f in pending.items():
                 try: results[sid]=("ok", f.result())
                 except Exception: results[sid]=("error",None)

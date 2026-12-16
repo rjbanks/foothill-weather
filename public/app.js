@@ -1,6 +1,6 @@
 "use strict";
 const $=id=>document.getElementById(id),staticPreview=window.FOOTHILL_STATIC===true;
-const names={SE597:"Alta Vista Drive",SE605:"North Lima Street"};
+const names={SE597:"Alta Vista",SE605:"North Lima Street"};
 const metrics={temperature:{label:"Temperature",unit:"°F",color:"#a77532"},wind:{label:"Wind speed",unit:"mph",color:"#48786f"},humidity:{label:"Humidity",unit:"%",color:"#507690"}};
 const fmtDate=(t,opts={})=>new Intl.DateTimeFormat("en-US",{timeZone:"America/Los_Angeles",...opts}).format(new Date(t));
 const stamp=t=>t?fmtDate(t,{month:"short",day:"numeric",hour:"numeric",minute:"2-digit",timeZoneName:"short"}):"Not reported";
@@ -35,8 +35,8 @@ function displayMode(d){
 function render(){
  const d=data(),mode=displayMode(d),r=d?.current||{};
  setText("localDate",fmtDate(new Date(),{weekday:"long",month:"long",day:"numeric"})+" · Sierra Madre · San Gabriel Mountains");
- setText("stationName",d?.station?names[d.station]:"Alta Vista Drive");setText("localMetricStation",d?.station?names[d.station]:"Alta Vista Drive");
- setText("stationText",d?.station==="SE605"?"SCE weather station · Backup location":"SCE weather station");
+ setText("stationName",d?.station?names[d.station]:"Alta Vista");setText("localMetricStation",d?.station?names[d.station]:"Alta Vista");
+ setText("stationText",d?.station==="SE605"?"Backup weather station":"Local weather station");
  const badge=$("statusBadge");badge.className="status-badge "+(demo?"demo":mode);badge.textContent=demo?"Sample":{primary:"Reporting",backup:"Backup station",stale:"Last available",waiting:"Connecting",unavailable:"Unavailable"}[mode]||"Unavailable";
  setText("refreshState",demo?"Sample data":interrupted?"Connection interrupted":d?(staticPreview?"Data collected ":"Page checked ")+timeOnly(d.as_of)+" PT":"Connecting…");$("refreshState").classList.toggle("problem",interrupted||mode==="stale"||mode==="unavailable");
  for(const f of ["temp","wind","gust","humidity"])setText(f,rounded(r[f==="temp"?"temperature":f]));
@@ -66,7 +66,7 @@ function render(){
  const note=$("dataNotice");let msg="";
  if(demo)msg="";
  else if(interrupted)msg="The local connection was interrupted. Any values shown are last available, not confirmed current.";
- else if(mode==="backup")msg="Alta Vista Drive is not reporting a recent usable reading. Showing North Lima Street instead; conditions may differ from the canyon.";
+ else if(mode==="backup")msg="Alta Vista is not reporting a recent usable reading. Showing North Lima Street instead; conditions may differ from the canyon.";
  else if(mode==="stale")msg="Recent station data is unavailable. These are last available readings, not current conditions.";
  else if(mode==="unavailable")msg="Station readings are temporarily unavailable. We will keep checking.";
  note.hidden=!msg;setText("dataNoticeText",msg);
@@ -81,7 +81,7 @@ function render(){
  setText("hillTemp",rounded(hr.temperature));
  setText("hillStatus",demo?"Sample · old":({primary:"Reported temperature",stale:"Last available",waiting:"Connecting",unavailable:"Unavailable"}[hm]||"Unavailable"));
  setText("hillTime",hr.time?(demo?"Sample observation":hm==="stale"?"Last observation":"Observed")+" "+stamp(hr.time):"No recent upper foothill report");
- setText("localCompareName",d?.station?names[d.station]:"Alta Vista Drive");setText("localCompareElevation",d?.station==="SE605"?"~972 ft":"~990 ft");
+ setText("localCompareName",d?.station?names[d.station]:"Alta Vista");setText("localCompareElevation",d?.station==="SE605"?"~972 ft":"~990 ft");
  setText("localCompareTemp",rounded(r.temperature));setText("localCompareStatus",badge.textContent);$("localCompareStatus").className=badge.className;
  setText("localCompareTime",r.time?(demo?"Sample observation":mode==="stale"?"Last observation":"Observed")+" "+stamp(r.time):"No recent local reading");
  const now=Date.now(),solar=FoothillSolar.times(now),day=now>=solar.rise&&now<solar.set;
@@ -115,7 +115,7 @@ function render(){
  const oldest=times.length?Math.min(...times):Infinity,oldestSummit=mountTimes.length?Math.min(...mountTimes):Infinity;
  const cutoff=Date.parse(d?.as_of)-selectedRange*3600000;
  const partial=selectedRange>24&&(oldest>cutoff+3600000||(locationMode==="both"&&oldestSummit>cutoff+3600000));
- $("historyCoverage").hidden=!partial;setText("historyCoverage","Partial history · The local archive is still building. Only recorded readings are plotted; blank periods are missing.");
+ $("historyCoverage").hidden=!partial;setText("historyCoverage","Partial history · Only recorded readings are shown. Blank periods are missing reports.");
 
  setText("chartNote",metric==="rain"?(g?.end?"24 hourly intervals through "+stamp(g.end):"Awaiting hourly gauge reports")+" · Outlined hours are missing":locationMode==="both"&&metric==="wind"?"Compare wind speed only · Pacific time":locationMode==="both"&&metric==="humidity"?"Mount Wilson humidity calculated from temperature and dew point · Pacific time":"Pacific time · Station observations, not a forecast · Shading shows day/night");
  $("demoBanner").hidden=!demo;

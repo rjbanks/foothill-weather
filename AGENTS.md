@@ -9,3 +9,7 @@ v1.7 adds a separate read-only Fire Modeling page, not public simulations. Prese
 Version 1.7.1: use the officially documented FEMS public Copy Data Link CSVs with station IDs 45439, 45405, 45436, fuel model Y explicitly identified. Do not claim a locally verified fuel model or use forecast as historical observations. Official data may be stale. GitHub Pages review build is authorized, with public source code only; never publish a token, private archive, local config or personally identifying data. Keep Canyon Fire Ready untouched.
 
 Version 1.7.2 connects the official FEMS field sample Copy Data Link for Glendora Ridge (497) and La Tuna Canyon (676), using a rolling year of submitted shrub samples. Preserve agency sampling dates (UTC midnight encodes the calendar date), species, and sites; show individual measurements only. Public Pages snapshots must exclude private imports.
+
+Version 1.8: public historic data only in the independent weather-data branch. Use a source/station/field allowlist; owner has explicitly confirmed SCE redistribution permission; only designated SE597/SE605, sources isolated, exclude restricted-flagged Synoptic records, honor explicit archive flag and secret supplied via environment only; no local file imports or tokens. Maintain the real timestamp, no forecasts as observations, retain monthly CSV and JSON, preserve v1.7.2.
+
+Public display name for SE597 is Alta Vista. Do not use utility branding on public weather or fire modeling pages.

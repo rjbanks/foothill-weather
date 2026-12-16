@@ -1,6 +1,9 @@
 import os,pathlib,sys,threading,datetime as dt
 sys.path.insert(0,str(pathlib.Path(__file__).resolve().parents[1]))
 import server as s
+# Explicitly isolate the no-upstream-data fixture from a local observation cache.
+s.fire_weather.RAWS.update(rows=[],state="waiting",checked=None)
+s.fire_weather.FEMS.update(stations={},state="waiting",checked=None)
 from http.server import ThreadingHTTPServer
 from playwright.sync_api import sync_playwright
 srv=ThreadingHTTPServer(("127.0.0.1",0),s.Handler);threading.Thread(target=srv.serve_forever,daemon=True).start()
@@ -22,7 +25,7 @@ with sync_playwright() as p:
     page.locator("#station").select_option("CHOC1")
     assert page.locator("#roseTitle").inner_text()=="Chilao"
     page.locator("#compare").select_option("LOCAL")
-    assert page.locator("#compareTitle").inner_text()=="Alta Vista Drive"
+    assert page.locator("#compareTitle").inner_text()=="Alta Vista"
     page.locator("[data-range='168']").click()
     assert page.locator("[data-range='168']").get_attribute("aria-pressed")=="true"
     page.locator("#timeline").focus();page.keyboard.press("Home")

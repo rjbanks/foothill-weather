@@ -127,10 +127,10 @@ def parse_fems(body,station_id,model,kind,at):
         if any(v is not None for v in values.values()):
             out.append({"time":iso(t),**values,"quality":str(r.get("quality_code") or "not supplied")})
     return sorted({r["time"]:r for r in out}.values(),key=lambda r:r["time"])
-def refresh_fems(config=None):
+def refresh_fems(config=None,backfill=False):
     at=now()
     try:
-        data=fems_public.fetch(at)
+        data=fems_public.fetch(at,backfill=backfill)
         if data["state"]!="ok":raise ValueError("No FEMS records")
         with LOCK:FEMS.clear();FEMS.update(data)
     except Exception:
@@ -204,6 +204,17 @@ def parse_rain30(text,at):
     vals=[pts.get(end-dt.timedelta(hours=i)) for i in range(720)]
     count=sum(v is not None for v in vals)
     return {"total":round(sum(vals),2) if count==720 else None,"count":count,"end":iso(end),"state":"ok" if count==720 and at-end<=dt.timedelta(hours=3) else "partial" if count<720 else "cached"}
+def rain30_from_hydro(at):
+    with supplemental.LOCK:rows=list(supplemental.HYDRO["rows"]);state=supplemental.HYDRO.get("state")
+    pts={r["time"]:r["hourly"] for r in rows if r["id"]=="SIRC1" and r["hourly"] is not None and stamp(r["time"]) and stamp(r["time"])<=at}
+    # Reuse the exact 720-hour completeness checks.
+    buf=io.StringIO()
+    writer=csv.DictWriter(buf,fieldnames=["station","utc_valid","PPHRGZZ"]);writer.writeheader()
+    writer.writerows({"station":"SIRC1","utc_valid":t,"PPHRGZZ":v} for t,v in pts.items())
+    out=parse_rain30(buf.getvalue(),at)
+    if state!="ok" and out["state"]=="ok":out["state"]="cached"
+    with LOCK:RAIN30.update(out,checked=iso(at))
+
 def refresh_rain30():
     at=now()
     try:

@@ -16,6 +16,12 @@ try:
         page=b.new_page(viewport={'width':1280,'height':900});errors=[];page.on('pageerror',lambda e:errors.append(str(e)))
         page.goto(f'http://127.0.0.1:{srv.server_port}/foothill-weather/')
         page.wait_for_function("document.querySelector('#refreshState').textContent.includes('Data collected')")
+        assert "SCE" not in page.locator('#stationText').inner_text()
+        assert page.locator('#stationName').inner_text() in ("Alta Vista","North Lima Street")
+        page.locator('#chartLocation').select_option("mountain")
+        page.locator("[data-range='168']").click()
+        assert page.locator('#historyTitle').inner_text()=="The Last 7 Days"
+        assert page.locator('#readingsBody tr').count()>100
         page.locator('#fireNav').click()
         page.wait_for_function("document.querySelector('#fuelSource').textContent.includes('USFS FEMS')")
         assert page.locator('#fuelCards .fuel-card').count()==4

@@ -63,7 +63,7 @@ def parse(text, at):
         # FEMS's date-only samples are encoded as UTC midnight. Preserve that
         # reported calendar date instead of rendering the previous Pacific day.
         result[row["Sample Id"]] = {
-            "time": day.isoformat() + "T00:00:00Z", "sample_date": day.isoformat(),
+            "time": day.isoformat() + "T00:00:00Z", "sample_date": day.isoformat(), "sample_id": row["Sample Id"],
             "site": site[1], "species": site[2][row["Fuel Type"]],
             "moisture": round(value, 2), "source": link(at),
         }

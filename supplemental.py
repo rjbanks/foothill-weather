@@ -34,9 +34,9 @@ def num(v,lo,hi):
         v=float(v) if not isinstance(v,bool) else float("nan")
         return round(v,3) if math.isfinite(v) and lo<=v<=hi else None
     except (TypeError,ValueError): return None
-def payload(url,accept):
+def payload(url,accept,timeout=12):
     req=urllib.request.Request(url,headers={"User-Agent":"FoothillWeather/1.6 local community prototype","Accept":accept})
-    with urllib.request.urlopen(req,timeout=12) as res:
+    with urllib.request.urlopen(req,timeout=timeout) as res:
         b=res.read(2_000_001)
     if len(b)>2_000_000: raise ValueError("Response too large")
     return b.decode("utf-8-sig")
@@ -66,13 +66,13 @@ def metar_condition(r):
     if all(c in {"SKC","CLR"} for c in covers):return "clear"
     return None
 
-def parse_metar(data,now):
+def parse_metar(data,now,hours=24):
     if not isinstance(data,list): raise ValueError("No METAR array")
     out={}
     for r in data:
         if not isinstance(r,dict) or r.get("icaoId")!=MOUNTAIN_ID: continue
         t=timeparse(r.get("reportTime"))
-        if t is None or t>now+dt.timedelta(minutes=2) or t<now-dt.timedelta(hours=24):continue
+        if t is None or t>now+dt.timedelta(minutes=2) or t<now-dt.timedelta(hours=hours):continue
         c=num(r.get("temp"),-70,60); dew=num(r.get("dewp"),-100,60)
         speed=num(r.get("wspd"),0,170); gust=num(r.get("wgst"),0,170)
         row={"time":iso(t),"temperature":round(c*1.8+32,2) if c is not None else None,
@@ -81,23 +81,23 @@ def parse_metar(data,now):
         row["condition"]=metar_condition(r)
         if any(row[f] is not None for f in FIELDS):out[iso(t)]=row
     return sorted(out.values(),key=lambda x:x["time"])
-def fetch_mountain(now):
-    return parse_metar(json.loads(payload(AWC+"?ids=KMWS&format=json&hours=24","application/json")),now)
-def parse_hads(text,now):
+def fetch_mountain(now,hours=24):
+    return parse_metar(json.loads(payload(AWC+"?ids=KMWS&format=json&hours="+str(hours),"application/json")),now,hours)
+def parse_hads(text,now,hours=32):
     reader=csv.DictReader(io.StringIO(text))
     if not reader.fieldnames or not {"station","utc_valid"}.issubset(reader.fieldnames):raise ValueError("Unexpected HADS CSV")
     out=[]
     for row in reader:
         sid=row.get("station");t=timeparse(row.get("utc_valid"))
-        if sid not in RAIN_GAUGES or t is None or t>now+dt.timedelta(minutes=2) or t<now-dt.timedelta(hours=32):continue
+        if sid not in RAIN_GAUGES or t is None or t>now+dt.timedelta(minutes=2) or t<now-dt.timedelta(hours=hours):continue
         # PPH = precipitation for preceding hour, inch. PC is cumulative and is not treated as hourly rain.
         out.append({"id":sid,"time":iso(t),"hourly":num(row.get("PPHRGZZ"),0,30),
                     "temperature":num(row.get("TAIRRZZ"),-100,160)})
     return sorted(out,key=lambda r:r["time"])
-def fetch_hydro(now):
+def fetch_hydro(now,hours=32):
     q=urllib.parse.urlencode({"stations":",".join(RAIN_GAUGES),"network":"CA_DCP",
-        "sts":iso(now-dt.timedelta(hours=32)),"ets":iso(now),"what":"txt","delim":"comma"})
-    return parse_hads(payload(HADS+"?"+q,"text/csv"),now)
+        "sts":iso(now-dt.timedelta(hours=hours)),"ets":iso(now),"what":"txt","delim":"comma"})
+    return parse_hads(payload(HADS+"?"+q,"text/csv",timeout=35 if hours>32 else 12),now,hours)
 def rainfall(rows,sid,now,state):
     # Require a complete sequence of 24 discrete, reported hourly intervals ending at last report.
     pts={r["time"]:r["hourly"] for r in rows if r["id"]==sid and r["hourly"] is not None and timeparse(r["time"])<=now}
@@ -110,15 +110,15 @@ def rainfall(rows,sid,now,state):
         status=("reporting" if state=="ok" and (now-end).total_seconds()<=3*3600 else "stale") if total is not None else "unavailable"
         return {"id":sid,"name":RAIN_GAUGES[sid],"total":total,"end":iso(end),"count":len(vals),"status":status,"hours":[{"time":k,"precipitation":pts.get(k)} for k in required]}
     return {"id":sid,"name":RAIN_GAUGES[sid],"total":None,"end":None,"count":0,"hours":[],"status":"waiting" if state=="waiting" else "unavailable"}
-def refresh():
+def refresh(mountain_hours=24,hydro_hours=32):
     now=utcnow()
     with ThreadPoolExecutor(max_workers=2) as pool:
-        futures=[(MOUNTAIN,"noaa-kmws",None,pool.submit(fetch_mountain,now)),(HYDRO,"hads-foothills","id",pool.submit(fetch_hydro,now))]
+        futures=[(MOUNTAIN,"noaa-kmws",None,pool.submit(fetch_mountain,now,mountain_hours)),(HYDRO,"hads-foothills","id",pool.submit(fetch_hydro,now,hydro_hours))]
         for target,key,group,f in futures:
             try:
                 rows=f.result()
                 with LOCK:
-                    target.update(rows=history_store.merge(target["rows"],rows,now,group),state="ok" if rows else "cached" if target["rows"] else "unavailable",checked=iso(utcnow()))
+                    target.update(rows=history_store.merge(target["rows"],rows,now,group,days=max(7,hydro_hours/24) if group else 7),state="ok" if rows else "cached" if target["rows"] else "unavailable",checked=iso(utcnow()))
                     history_store.save(key,target["rows"])
             except Exception:
                 with LOCK:target.update(state="cached" if target["rows"] else "error",checked=iso(utcnow()))
