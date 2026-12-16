@@ -182,3 +182,5 @@ time,station,source,temperature,humidity,wind,gust,direction,condition
 2026-12-16T16:20:00Z,KMWS,NOAA Aviation Weather Center,55.4,9.98,1.15,,50.0,
 2026-12-16T17:20:00Z,KMWS,NOAA Aviation Weather Center,57.2,12.012,1.15,,250.0,
 2026-12-16T18:20:00Z,KMWS,NOAA Aviation Weather Center,59.0,19.702,2.3,,240.0,
+2026-12-16T19:20:00Z,KMWS,NOAA Aviation Weather Center,59.0,14.371,1.15,,10.0,
+2026-12-16T20:20:00Z,KMWS,NOAA Aviation Weather Center,60.8,25.068,2.3,,220.0,
