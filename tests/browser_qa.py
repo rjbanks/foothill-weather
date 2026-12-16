@@ -162,7 +162,7 @@ with sync_playwright() as p:
     sample.update(station="SE597",mode="primary",current={"temperature":68,"wind":0,"gust":12,"humidity":37,"direction":0,"time":s.iso(n)})
     page.reload();page.wait_for_function("document.querySelector('#temp').textContent==='68'")
     page.wait_for_function("navigator.serviceWorker.controller !== null",timeout=15000)
-    assert page.evaluate("caches.has('foothill-static-v1.8')")
+    assert page.evaluate("caches.has('foothill-static-v1.9')")
     page.unroute("**/api/weather")
     page.context.set_offline(True)
     page.reload(timeout=15000)

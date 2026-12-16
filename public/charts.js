@@ -58,7 +58,7 @@ const CanyonCharts=(()=>{
   const bands=FoothillSolar.bands(start,end);
   const g=svg.append("g").attr("aria-hidden","true");
   g.selectAll("rect").data(bands).join("rect").attr("class",b=>b.day?"chart-day":"chart-night").attr("x",b=>x(b.start)).attr("y",top).attr("width",b=>Math.max(0,x(b.end)-x(b.start))).attr("height",bottom-top);
-  g.selectAll("text").data(bands.filter(b=>x(b.end)-x(b.start)>60)).join("text").attr("class","chart-band-label").attr("x",b=>(x(b.start)+x(b.end))/2).attr("y",top-10).attr("text-anchor","middle").text(b=>b.day?"Daylight":"Night");
+  g.selectAll("text").data(bands.filter(b=>x(b.end)-x(b.start)>60)).join("text").attr("class","chart-band-label").attr("x",b=>(x(b.start)+x(b.end))/2).attr("y",top-10).attr("text-anchor","middle").text(b=>end-start>48*HOUR?(b.day?"☀":""):(b.day?"Daylight":"Night"));
  }
  function endLabels(svg,series,x,y,right,top,bottom,metric){
   const labels=series.filter(s=>s.row).map(s=>({...s,px:x(s.row.t),py:y(s.row[s.field])})).sort((a,b)=>a.py-b.py);
@@ -105,12 +105,55 @@ const CanyonCharts=(()=>{
   svg.append("rect").attr("class","chart-hit").attr("x",left).attr("y",top).attr("width",right-left).attr("height",bottom-top).attr("fill","transparent").style("cursor","crosshair").on("pointermove.chart",e=>{if(e.pointerType!=="touch"||e.buttons===1)pointer(e)}).on("pointerdown.chart",pointer);
   svg.on("keydown.chart",e=>{if(["ArrowLeft","ArrowRight","Home","End"].includes(e.key)){e.preventDefault();inspect(e.key==="Home"?0:e.key==="End"?rows.length-1:idx+(e.key==="ArrowLeft"?-1:1),true)}});
  }
+ // A 7-day view of actual reported values grouped in Pacific civil hours.
+ const pacificHour=new Intl.DateTimeFormat("en-US",{timeZone:"America/Los_Angeles",year:"numeric",month:"2-digit",day:"2-digit",hour:"2-digit",hourCycle:"h23"});
+ function hourKey(t){const p=Object.fromEntries(pacificHour.formatToParts(new Date(t)).map(v=>[v.type,v.value]));return p.year+"-"+p.month+"-"+p.day+"T"+p.hour}
+ let rhythmKey="";
+ function renderRhythm(d,metric,options,local,mount){
+  const el=$("rhythm");if(!el)return;
+  el.hidden=options.rangeHours!==168||metric==="rain";if(el.hidden){rhythmKey="";return}
+  const layers=options.location==="both"?[{name:options.localName,window:local},{name:"Mount Wilson",window:mount}]:[{name:options.location==="mountain"?"Mount Wilson":options.location==="hill"?"Upper foothills":options.localName,window:normalized(d,168)}];
+  const start=layers[0].window.start,end=layers[0].window.end,keys=new Set();
+  for(let t=Math.floor(start/HOUR)*HOUR;t<=end;t+=HOUR)keys.add(hourKey(t));
+  const days=[...new Set([...keys].map(k=>k.slice(0,10)))],grid=days.flatMap(day=>Array.from({length:24},(_,h)=>({day,h,key:day+"T"+String(h).padStart(2,"0")})));
+  for(const layer of layers){
+   const grouped=d3.group(layer.window.rows.filter(r=>finite(r[metric])&&r.t>=start&&r.t<=end),r=>hourKey(r.t));
+   layer.cells=grid.map(c=>{const rows=grouped.get(c.key)||[];return {...c,inRange:keys.has(c.key),count:rows.length,v:d3.median(rows,r=>r[metric])}});
+  }
+  const signature=JSON.stringify([metric,layers.map(l=>[l.name,l.cells]),el.clientWidth]);if(signature===rhythmKey)return;rhythmKey=signature;
+  const vals=layers.flatMap(l=>l.cells.filter(c=>finite(c.v)).map(c=>c.v)),extent=d3.extent(vals),m=specs[metric];
+  const palette=metric==="temperature"?["#536f8a","#e8dbb0","#a34e2c"]:metric==="humidity"?["#e4c48e","#9bb6b1","#315b7d"]:["#e8e1c8","#82a993","#24594d"];
+  const color=d3.scaleLinear().domain([extent[0]??0,((extent[0]??0)+(extent[1]??1))/2,extent[1]??1]).range(palette).clamp(true);
+  const root=$("rhythmGrid");root.replaceChildren();root.classList.toggle("rhythm-compare",layers.length===2);
+  $("rhythmScale").textContent=vals.length?value(extent[0],metric)+"  —  "+value(extent[1],metric):"No hourly values";
+  $("rhythmRamp").style.background="linear-gradient(90deg,"+palette.join(",")+")";
+  const clock=h=>h===0?"12 AM":h===12?"12 PM":h<12?h+" AM":(h-12)+" PM";
+  const dateLabel=day=>new Intl.DateTimeFormat("en-US",{weekday:"short",timeZone:"UTC"}).format(new Date(day+"T12:00:00Z"))+" "+Number(day.slice(-2));
+  function describe(layer,c){return layer.name+" · "+dateLabel(c.day)+", "+clock(c.h)+" · "+(finite(c.v)?value(c.v,metric)+" median · "+c.count+" "+(c.count===1?"reading":"readings"):c.inRange?"No reading":"Outside selected window")}
+  for(const [i,layer] of layers.entries()){
+   const panel=document.createElement("div");panel.className="rhythm-plot";const heading=document.createElement("h4");heading.textContent=layer.name;panel.append(heading);root.append(panel);
+   const width=Math.max(266,Math.floor(panel.clientWidth||el.clientWidth)),left=43,right=5,top=20,cw=(width-left-right)/24,ch=width<450?22:24,height=top+days.length*ch+5;
+   const svg=d3.select(panel).append("svg").attr("viewBox","0 0 "+width+" "+height).attr("role","img").attr("tabindex","0").attr("aria-label",layer.name+" hourly "+m.label.toLowerCase()+" heatmap. Arrow keys select a cell.");
+   const pattern=svg.append("defs").append("pattern").attr("id","rhythm-missing-"+i).attr("width",5).attr("height",5).attr("patternUnits","userSpaceOnUse");pattern.append("path").attr("d","M0 5L5 0").attr("stroke","#c8c3b4").attr("stroke-width",.8);
+   svg.selectAll(".rhythm-hour").data(width<540?[0,6,12,18]:[0,3,6,9,12,15,18,21]).join("text").attr("class","rhythm-hour").attr("x",h=>left+h*cw).attr("y",12).text(h=>clock(h).replace(" ",""));
+   svg.selectAll(".rhythm-date").data(days).join("text").attr("class","rhythm-date").attr("x",0).attr("y",(d,j)=>top+j*ch+ch*.65).text(dateLabel);
+   const cells=svg.selectAll(".rhythm-cell").data(layer.cells).join("rect").attr("class",c=>"rhythm-cell "+(finite(c.v)?"reported":c.inRange?"missing":"outside")).attr("x",c=>left+c.h*cw).attr("y",c=>top+days.indexOf(c.day)*ch).attr("width",Math.max(1,cw-1.5)).attr("height",ch-2).attr("rx",2).attr("fill",c=>finite(c.v)?extent[0]===extent[1]?palette[1]:color(c.v):c.inRange?"url(#rhythm-missing-"+i+")":"transparent").attr("stroke",c=>c.inRange?"none":"#e7e1d1").attr("stroke-width",.5);
+   cells.append("title").text(c=>describe(layer,c));
+   let index=layer.cells.findLastIndex(c=>finite(c.v));if(index<0)index=layer.cells.findIndex(c=>c.inRange);if(index<0)index=0;
+   const outline=svg.append("rect").attr("width",Math.max(1,cw-1.5)).attr("height",ch-2).attr("rx",2).attr("fill","none").attr("stroke","#203930").attr("stroke-width",1.7).attr("visibility","hidden").attr("pointer-events","none");
+   function inspect(j){index=Math.min(layer.cells.length-1,Math.max(0,j));const c=layer.cells[index];outline.attr("x",left+c.h*cw).attr("y",top+days.indexOf(c.day)*ch).attr("visibility","visible");$("rhythmReading").textContent=describe(layer,c)}
+   cells.on("pointerenter",(_,c)=>inspect(layer.cells.indexOf(c))).on("pointerdown",(_,c)=>inspect(layer.cells.indexOf(c)));
+   svg.on("focus",()=>inspect(index)).on("keydown",e=>{const n={ArrowLeft:-1,ArrowRight:1,ArrowUp:-24,ArrowDown:24}[e.key];if(n!==undefined||e.key==="Home"||e.key==="End"){e.preventDefault();inspect(e.key==="Home"?0:e.key==="End"?layer.cells.length-1:index+n)}});
+  }
+  $("rhythmReading").textContent="Select an hour to see its median reading.";
+ }
  function render(d,metric,options){
   if(typeof d3==="undefined"){$("chartEmpty").hidden=false;$("chartEmpty").textContent="Charts could not load. Current readings remain available.";return;}
   const range=options.rangeHours||24,local24=normalized(options.local),mount24=normalized(options.mountain);
   const local=normalized(options.local,range),mount=normalized(options.mountain,range);
   for(const field of ["temperature","wind","gust","humidity"])spark("spark-"+field,field,local24.rows,local24.start,local24.end,field==="temperature");
   spark("spark-mountain","temperature",mount24.rows,mount24.start,mount24.end,false,100*60000,"#f0d394");
+  renderRhythm(d,metric,options,local,mount);
   if(metric==="rain"){renderRain(options);return;}
   if(options.location==="both"){renderComparison(metric,options,local,mount);return;}
   $("tableStation").hidden=true;
@@ -223,7 +266,7 @@ const CanyonCharts=(()=>{
    const strong=document.createElement("strong");strong.textContent=metric==="wind"?"Wind speed":m.label;summary.append(strong,document.createTextNode(" · Compare observed readings"));
    const legend=$("chartLegend");legend.replaceChildren();
    // Include unavailable series in legend with text rather than imply zero.
-   for(const src of sources){const l=document.createElement("span"),sw=document.createElement("i");sw.className="legend-line";sw.style.background=src.color;l.append(sw,document.createTextNode(src.label+(src.rows.some(r=>finite(r[metric]))?"":" (no data)")));legend.append(l);}
+   for(const src of sources){const l=document.createElement("span"),sw=document.createElement("i");sw.className="legend-line"+(src.id==="mountain"?" mountain-dash":"");sw.style.background=src.id==="mountain"?"repeating-linear-gradient(90deg,"+src.color+" 0 5px,transparent 5px 8px)":src.color;l.append(sw,document.createTextNode(src.label+(src.rows.some(r=>finite(r[metric]))?" · "+value(d3.min(src.rows,r=>finite(r[metric])?r[metric]:undefined),metric)+"–"+value(d3.max(src.rows,r=>finite(r[metric])?r[metric]:undefined),metric):" (no data)")));legend.append(l);}
    const body=$("readingsBody");body.replaceChildren();
    for(const r of all.slice().reverse()){const tr=document.createElement("tr");for(const v of [options.stamp(r.time),r.src.name,value(r[metric],metric)]){const td=document.createElement("td");td.textContent=v;tr.append(td)}body.append(tr)}
    const svg=d3.select("#chart");svg.selectAll("*").remove();svg.on(".chart",null);
@@ -240,7 +283,13 @@ const CanyonCharts=(()=>{
    svg.append("g").attr("class","chart-axis chart-time-axis").attr("transform","translate(0,"+bottom+")").call(d3.axisBottom(x).tickValues(ticks).tickSize(0).tickPadding(13).tickFormat((t,i)=>i===0?(range===168?"7d ago":range+"h ago"):i===ticks.length-1?"Now":options.fmtDate(t,range>48?{weekday:"short"}:range>24?{weekday:"short",hour:"numeric"}:{hour:"numeric"})));
    svg.append("defs").append("clipPath").attr("id","compare-clip").append("rect").attr("x",left-3).attr("y",top-3).attr("width",right-left+6).attr("height",bottom-top+6);
    const plot=svg.append("g").attr("clip-path","url(#compare-clip)");
-   for(const src of sources)linePaths(plot.append("g").attr("class","series-"+src.id),segments(src.rows,metric,src.gap),x,y,metric,src.color,2.8,src.id==="mountain"?"6 3":null);
+   for(const src of sources){
+    const groups=segments(src.rows,metric,src.gap);
+    const grad=svg.select("defs").append("linearGradient").attr("id","compare-fill-"+src.id).attr("x1","0").attr("x2","0").attr("y1","0").attr("y2","1");
+    grad.append("stop").attr("offset","0%").attr("stop-color",src.color).attr("stop-opacity",.19);grad.append("stop").attr("offset","100%").attr("stop-color",src.color).attr("stop-opacity",.015);
+    plot.append("g").selectAll("path").data(groups.filter(g=>g.length>1)).join("path").attr("d",d3.area().x(r=>x(r.t)).y0(bottom).y1(r=>y(r[metric]))).attr("fill","url(#compare-fill-"+src.id+")");
+    linePaths(plot.append("g").attr("class","series-"+src.id),groups,x,y,metric,src.color,3,src.id==="mountain"?"6 3":null);
+   }
    endLabels(svg,sources.map(src=>({field:metric,row:src.rows.filter(r=>finite(r[metric])).at(-1),color:src.color})),x,y,right,top,bottom,metric);
    if(metric==="wind"){
     const gustRows=local.rows.filter(r=>finite(r.gust));if(gustRows.length){const peak=d3.greatest(gustRows,r=>r.gust);const px=x(peak.t),py=top+6;

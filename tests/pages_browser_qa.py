@@ -22,10 +22,22 @@ try:
         page.locator("[data-range='168']").click()
         assert page.locator('#historyTitle').inner_text()=="The Last 7 Days"
         assert page.locator('#readingsBody tr').count()>100
+        assert page.locator('#rhythm').is_visible()
+        assert page.locator('#rhythmGrid .rhythm-plot').count()==1
+        assert page.locator('#rhythmGrid .reported').count()>70
+        page.locator('#rhythmGrid svg').focus();page.keyboard.press('Home')
+        assert 'Mount Wilson' in page.locator('#rhythmReading').inner_text()
+        page.locator('#chartLocation').select_option("both")
+        assert page.locator('#rhythmGrid .rhythm-plot').count()==2
+        page.locator('#chartLocation').select_option("mountain")
+        page.locator("[data-range='24']").click()
+        assert page.locator('#rhythm').is_hidden()
         page.locator('#fireNav').click()
         page.wait_for_function("document.querySelector('#fuelSource').textContent.includes('USFS FEMS')")
         assert page.locator('#fuelCards .fuel-card').count()==4
         assert page.locator('#fuelTrend svg').count()==1
+        assert page.locator('#fuelTrend svg').get_attribute('tabindex')=='0'
+        assert '%' in page.locator('#roseScale').inner_text()
         for sid,name in [('CEKC1','Clear Creek'),('CHOC1','Chilao')]:
             page.locator('#station').select_option(sid);assert name in page.locator('#fuelSource').inner_text()
         assert page.locator('#sampleSite option').count()==4

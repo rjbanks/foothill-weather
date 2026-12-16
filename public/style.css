@@ -355,3 +355,33 @@ footer{margin-top:24px;font-size:12px;color:var(--muted);line-height:1.5}
 .chart-gust-note text{font-size:10px;font-weight:700;paint-order:stroke;stroke:#fff9ea;stroke-width:3px;stroke-linejoin:round}
 
 .site-nav{background:#f1e5c8;border-bottom:1px solid #cdbea0}.site-nav>div{max-width:1320px;margin:auto;padding:0 34px;display:flex;gap:30px}.site-nav a{padding:12px 3px 10px;text-decoration:none;font-weight:700;font-size:14px;border-bottom:3px solid transparent;color:#4b5d50}.site-nav a[aria-current="page"]{border-color:#a05e33;color:#854b2b}.site-nav a:hover{color:#854b2b}@media(max-width:600px){.site-nav>div{padding:0 16px;gap:23px}}
+
+/* v1.9: warm paper, quiet grids and a color-led graphic vocabulary. */
+.chart-wrap{height:340px}
+.chart-grid line{stroke:#d4cbb7;stroke-opacity:.62;stroke-dasharray:2 4}
+.chart-axis text{fill:#4f6258;font-size:11px;font-variant-numeric:tabular-nums}
+.chart-day{fill:#eaddb7;opacity:.2}
+.chart-night{fill:#cedbdb;opacity:.32}
+.chart-band-label{fill:#6b796f;opacity:.9}
+.chart-inspector{border-radius:7px;background:#f0e7d3;border:1px solid #ded0b6}
+.chart-wrap svg:focus-visible,.rhythm-plot svg:focus-visible{outline:2px solid #7a895f;outline-offset:3px;border-radius:4px}
+.rhythm[hidden]{display:none}
+.rhythm{margin:20px 0 10px;padding:16px 0 12px;border-top:1px solid #d9ceb5}
+.rhythm-head{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;margin-bottom:14px}
+.rhythm-head h3{font-family:inherit;font-size:18px;line-height:1.2;margin:0 0 4px;color:#29493e}
+.rhythm-head p{font-size:12px;color:#59665c;margin:0}
+.rhythm-key{display:grid;gap:4px;min-width:110px;text-align:right;font-size:11px;color:#526258;white-space:nowrap}
+#rhythmRamp{height:6px;border-radius:5px;display:block}
+.rhythm-grid{display:grid;gap:14px;min-width:0}
+.rhythm-grid.rhythm-compare{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+.rhythm-plot{min-width:0}
+.rhythm-plot h4{margin:0 0 7px;font-size:12px;color:#36584b}
+.rhythm-plot svg{width:100%;height:auto;display:block;overflow:visible}
+.rhythm-hour,.rhythm-date{font:10px Inter,system-ui,sans-serif;fill:#526258}
+.rhythm-date{font-weight:700}
+.rhythm-cell.reported,.rhythm-cell.missing{cursor:crosshair}
+.rhythm-footer{display:flex;gap:14px;align-items:center;justify-content:space-between;color:#657366;font-size:10px;margin:9px 0}
+.rhythm-missing-key::before{content:"";display:inline-block;width:12px;height:9px;vertical-align:middle;margin-right:5px;background:repeating-linear-gradient(135deg,transparent 0 3px,#c8c3b4 3px 4px);border:1px solid #d9ceb5}
+.rhythm-reading{margin:7px 0 0;padding:8px 10px;background:#eee4ce;border-radius:5px;color:#3c5b49;font-size:12px;min-height:34px}
+@media(max-width:880px){.rhythm-grid.rhythm-compare{grid-template-columns:1fr}}
+@media(max-width:520px){.chart-wrap{height:280px}.rhythm-head h3{font-size:16px}.rhythm-head p{font-size:11px}.rhythm-key{min-width:85px;font-size:10px}.rhythm-hour,.rhythm-date{font-size:9px}}

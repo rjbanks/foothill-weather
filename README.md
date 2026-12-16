@@ -1,4 +1,4 @@
-# Foothill Weather — v1.8
+# Foothill Weather — v1.9
 A local community weather and wildfire-conditions observatory for Sierra Madre and the nearby San Gabriel foothills. This is an **independent, read-only prototype**, not an emergency alerting service or a prediction of ignition, fire spread, arrival time, or evacuation needs. The v1.6.1 everyday-weather design is preserved; this version adds a separate Fire Modeling page. No maps, public modeling controls, user accounts or analytics. A separate static GitHub Pages review build is supported. Canyon Fire Ready is untouched.
 
 ## Try it on your Mac
@@ -76,3 +76,8 @@ Monthly JSON arrays and matching CSV files use UTC timestamps, except official F
 Initial/rolling backfill requests: authorized local station seven days; NOAA AWC Mount Wilson 168 hours, HADS RAWS seven days, HADS gauges 31 days, official FEMS observation-only hourly/daily seven days with the existing separately identified forecast feed, FEMS submitted field samples rolling year. Actual coverage depends on reporting. The [USFS FEMS data connection documentation](https://www.wildfire.gov/page/data-connections) supports date-range CSV requests without credentials. [NOAA AWC](https://aviationweather.gov/data/api/) and [IEM HADS](https://mesonet.agron.iastate.edu/request/dcp/fe.phtml) support historical requests.
 
 For local testing of the public collector without writing to GitHub: `python build_pages.py --output dist --archive-root /tmp/foothill-public-archive`. This deliberately does not use a local Synoptic credential. To enable the authorized local station archive in a local test set `FOOTHILL_SCE_ARCHIVE=1`; the optional Synoptic token must be supplied as an environment variable, not a file. The archive is not automatically copied into the public site; chart snapshots are published in the normal Pages data folder. GitHub Actions may be delayed or disabled; it is not an emergency service.
+
+## v1.9 — Chart design
+- Seven-day hourly median heatmaps in Pacific time for temperature, humidity and wind. Shared color scale when comparing stations; hatched cells are missing observations, blank outlined cells are outside the time window.
+- Redesigned station comparison, coordinated wind/humidity/wood moisture timeline, four common-scale FEMS modeled fuel-moisture plots, comparable wind-direction roses, and seasonal field sample dots.
+- Pointer and keyboard inspection uses reported values; no infilling of missing data, fire danger rating, or public model inputs.

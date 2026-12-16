@@ -1,8 +1,8 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Fire Modeling | Foothill Weather</title><meta name="theme-color" content="#203930">
-<link rel="icon" href="canyon-mark.png"><link rel="stylesheet" href="style.css"><link rel="stylesheet" href="fire.css">
-<script src="vendor/d3.v7.min.js" defer></script><script src="deployment.js" defer></script><script src="fire.js?v=180" defer></script></head>
+<link rel="icon" href="canyon-mark.png"><link rel="stylesheet" href="style.css?v=190"><link rel="stylesheet" href="fire.css?v=190">
+<script src="vendor/d3.v7.min.js" defer></script><script src="deployment.js" defer></script><script src="fire.js?v=190" defer></script></head>
 <body class="fire-page">
 <header><div class="header-inner"><a class="brand" id="brandNav" href="./"><img src="canyon-mark.png" alt=""><span><strong>Foothill Weather</strong><small>San Gabriel Foothills</small></span></a><a class="parent-link" href="https://canyonfireready.org/">Canyon Fire Ready <span aria-hidden="true">↗</span></a></div></header>
 <nav class="site-nav" aria-label="Main navigation"><div><a id="weatherNav" href="./">Weather</a><a aria-current="page" href="fire.html">Fire Modeling</a></div></nav>
@@ -28,9 +28,9 @@
    <div class="fuel-trend" id="fuelTrend"></div><div id="fuelLegend" class="wind-legend fuel-legend"></div>
    <p id="fuelNote" class="chart-note"></p><details id="officialIndices" class="source-disclosure" hidden><summary>Official fire science indices</summary><p id="indexDate" class="chart-note"></p><div id="indexValues" class="index-values"></div></details>
   </section>
-  <section class="fire-panel wind-panel"><div class="panel-head"><div><p class="eyebrow">MOUNTAIN WINDS</p><h2>Wind from every direction</h2><p class="subtle">Past 24 hours · incoming wind direction · outer ring = 100% of directional samples</p></div></div>
+  <section class="fire-panel wind-panel"><div class="panel-head"><div><p class="eyebrow">MOUNTAIN WINDS</p><h2>Wind from every direction</h2><p class="subtle" id="roseScale">Past 24 hours · incoming wind direction</p></div></div>
    <div class="rose-grid"><div><h3 id="roseTitle">Henninger Flats</h3><div id="windRose" class="rose"></div><p id="windRoseDetails" class="chart-note"></p></div><div><h3 id="compareTitle">Mount Wilson</h3><div id="windRoseCompare" class="rose"></div><p id="windRoseCompareDetails" class="chart-note"></p></div></div>
-   <div class="wind-legend" aria-label="Wind speed legend"><span><i style="background:#7ea294"></i>1–9 mph</span><span><i style="background:#c39b52"></i>10–19 mph</span><span><i style="background:#a95d39"></i>20+ mph</span></div>
+   <div class="wind-legend" aria-label="Wind speed legend"><span><i style="background:#7ea294"></i>Under 10 mph</span><span><i style="background:#c39b52"></i>10–19 mph</span><span><i style="background:#a95d39"></i>20+ mph</span></div>
    <div class="field compare-field"><label for="compare">Compare with</label><select id="compare"><option value="KMWS">Mount Wilson</option><option value="LOCAL">Local weather station</option><option value="HNGC1">Henninger Flats</option><option value="CEKC1">Clear Creek</option><option value="CHOC1">Chilao</option></select></div>
   </section>
  </div>

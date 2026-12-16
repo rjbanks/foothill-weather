@@ -71,18 +71,22 @@ function timeline(){
  const sid=$("station").value,station=data?.stations?.[sid]||{},n=Date.parse(data?.as_of)||Date.now(),start=n-(range===48?24:range)*hour,end=n+(range===48?24*hour:0);
  const actual=(station.history||[]).filter(r=>ts(r)>=start&&ts(r)<=n),fc=data?.forecasts?.[sid]||{},forecastRows=range===48&&!interrupted&&["ok","cached"].includes(fc.state)?(fc.periods||[]).map(r=>({...r,time:r.start})).filter(r=>ts(r)>=n&&ts(r)<=end):[];
  const el=$("timeline");el.replaceChildren();
- const w=widthOf("timeline"),left=w<450?44:58,right=14,rowH=91,top=14,h=rowH*3+32;
+ const w=widthOf("timeline"),left=w<450?44:58,right=14,rowH=110,top=25,h=rowH*3+54;
  const svg=d3.select(el).append("svg").attr("viewBox",`0 0 ${w} ${h}`).attr("role","img").attr("aria-label","Hourly chart of wind, humidity and measured wood moisture");
  const x=d3.scaleTime().domain([new Date(start),new Date(end)]).range([left,w-right]);
+ const scales={};
  const series=[["wind","Wind speed","mph",colors.wind],["humidity","Humidity","%",colors.humidity],["fuel","Wood moisture","%",colors.fuel]];
- if(range===48){svg.append("rect").attr("x",x(new Date(n))).attr("y",top).attr("width",w-right-x(new Date(n))).attr("height",rowH*3).attr("fill","#e8d9bb").attr("opacity",.45);
- svg.append("text").attr("x",x(new Date(n))+5).attr("y",11).attr("font-size",10).attr("fill","#746548").text(forecastRows.length?"FORECAST":"FORECAST UNAVAILABLE");}
+ if(range===48){svg.append("text").attr("x",left).attr("y",13).attr("font-size",10).attr("font-weight",700).attr("fill","#416759").text("OBSERVATIONS");svg.append("rect").attr("x",x(new Date(n))).attr("y",top).attr("width",w-right-x(new Date(n))).attr("height",rowH*3).attr("fill","#e8d9bb").attr("opacity",.45);
+ svg.append("text").attr("x",x(new Date(n))+5).attr("y",13).attr("font-size",10).attr("font-weight",700).attr("fill","#746548").text(forecastRows.length?"NWS FORECAST":w<450?"NO FORECAST":"FORECAST UNAVAILABLE");}
  series.forEach(([key,label,unit,color],i)=>{
   const y0=top+i*rowH,rows=actual.concat(forecastRows),max=key==="humidity"?100:Math.max(key==="fuel"?20:15,d3.max(rows,r=>key==="wind"&&has(r.windHigh)?r.windHigh:has(r[key])?r[key]:0)||0);
-  const y=d3.scaleLinear().domain([0,max]).nice().range([y0+rowH-12,y0+24]);
+  const y=d3.scaleLinear().domain([0,max]).nice().range([y0+rowH-16,y0+30]);scales[key]=y;
+  svg.append("rect").attr("x",left).attr("y",y0+25).attr("width",w-left-right).attr("height",rowH-39).attr("rx",4).attr("fill",color).attr("fill-opacity",.035);
   svg.append("text").attr("x",left).attr("y",y0+14).attr("font-size",12).attr("font-weight",700).attr("fill",color).text(label+" ("+unit+")");
   const axis=d3.axisLeft(y).ticks(3).tickSize(-(w-left-right)).tickFormat(d3.format("~g"));
   const ag=svg.append("g").attr("transform",`translate(${left},0)`).call(axis);ag.select(".domain").remove();ag.selectAll("line").attr("stroke",colors.grid).attr("stroke-dasharray","2 3");ag.selectAll("text").attr("fill","#697469").attr("font-size",10);
+  // Filled area never bridges a gap in measured observations.
+  for(const g of split(actual,key).filter(g=>g.length>1))svg.append("path").datum(g).attr("d",d3.area().x(r=>x(new Date(r.time))).y0(y(0)).y1(r=>y(r[key]))).attr("fill",color).attr("fill-opacity",.13);
   drawSeries(svg,actual,key,x,y,color);
   if(key==="wind"){
    const ranges=forecastRows.filter(r=>has(r.windLow)&&has(r.windHigh)&&r.windLow!==r.windHigh);
@@ -97,9 +101,13 @@ function timeline(){
  const tick=d3.axisBottom(x).ticks(w<450?4:7).tickFormat(t=>fmt(t,range===168?{month:"short",day:"numeric"}:{hour:"numeric"}));
  const ag=svg.append("g").attr("transform",`translate(0,${top+rowH*3})`).call(tick);ag.select(".domain").attr("stroke","#b5a98e");ag.selectAll("text").attr("fill","#637064").attr("font-size",10);ag.selectAll("line").attr("stroke","#b5a98e");
  const cursor=svg.append("line").attr("y1",top).attr("y2",top+rowH*3).attr("stroke","#28483a").attr("stroke-width",1).attr("stroke-dasharray","3 3").attr("visibility","hidden");
+ const focus=svg.append("g").attr("pointer-events","none");
  const nearest=(rows,t)=>rows.reduce((best,r)=>!best||Math.abs(ts(r)-t)<Math.abs(ts(best)-t)?r:best,null);
  function inspect(t){selectedTime=Math.max(start,Math.min(end,t));let isForecast=selectedTime>n,r=nearest(isForecast?forecastRows:actual,selectedTime);cursor.attr("x1",x(new Date(selectedTime))).attr("x2",x(new Date(selectedTime))).attr("visibility","visible");
+   focus.selectAll("*").remove();
    if(!r||Math.abs(ts(r)-selectedTime)>65*60000){txt("chartReading",fmt(selectedTime)+" PT · no report near selected time");return}
+   cursor.attr("x1",x(new Date(r.time))).attr("x2",x(new Date(r.time)));
+   for(const [key,label,unit,color] of series){if(has(r[key]))focus.append("circle").attr("cx",x(new Date(r.time))).attr("cy",scales[key](r[key])).attr("r",4.5).attr("fill",color).attr("stroke","#fff9e9").attr("stroke-width",2);}
    txt("chartReading",fmt(r.time)+" PT · "+(demo?"Sample":isForecast?"NWS forecast":"Observation")+" · Wind "+(isForecast&&r.windText?r.windText:val(r.wind," mph"))+" · Humidity "+val(r.humidity,"%")+" · Wood moisture "+val(r.fuel,"%"));
  }
  svg.append("rect").attr("x",left).attr("y",top).attr("width",w-left-right).attr("height",rowH*3).attr("fill","transparent").on("pointermove click",e=>inspect(+x.invert(d3.pointer(e,svg.node())[0])));
@@ -116,9 +124,17 @@ function lineChart(id,rows,series,options={}){
  let [min,max]=d3.extent(valid,ts);if(min===max){min-=hour;max+=hour}
  const x=(options.months?d3.scaleUtc():d3.scaleTime()).domain([new Date(min),new Date(max)]).range([l,w-r]),y=d3.scaleLinear().domain([0,Math.max(options.minimum||10,d3.max(valid,r=>d3.max(series,s=>has(r[s.key])?r[s.key]:0))||0)]).nice().range([h-b,top]);
  const svg=d3.select(el).append("svg").attr("viewBox",`0 0 ${w} ${h}`).attr("role","img").attr("aria-label",options.label||"Moisture history");
+ if(options.months){for(const d of d3.utcMonth.range(d3.utcMonth.floor(new Date(min)),new Date(max))){const m=d.getUTCMonth(),a=Math.max(min,+d),z=Math.min(max,+d3.utcMonth.offset(d,1)),c=m===11||m<2?"#d9e2e3":m<5?"#dbe4c9":m<8?"#ead8ae":"#ecd1b4";svg.append("rect").attr("x",x(new Date(a))).attr("y",top).attr("width",Math.max(0,x(new Date(z))-x(new Date(a)))).attr("height",h-b-top).attr("fill",c).attr("opacity",.55)}}
  const ax=svg.append("g").attr("transform",`translate(${l},0)`).call(d3.axisLeft(y).ticks(3).tickSize(-(w-l-r)));ax.select(".domain").remove();ax.selectAll("line").attr("stroke",colors.grid);ax.selectAll("text").attr("fill","#637064");
  const bx=svg.append("g").attr("transform",`translate(0,${h-b})`).call(d3.axisBottom(x).ticks(w<400?3:5).tickFormat(t=>fmt(t,options.months?{month:"short",timeZone:"UTC"}:{month:"short",day:"numeric"})));bx.selectAll("text").attr("fill","#637064");bx.selectAll("line,path").attr("stroke",colors.grid);
- for(const s of series){if(options.points){svg.selectAll("none").data(valid.filter(r=>has(r[s.key]))).enter().append("circle").attr("cx",r=>x(new Date(r.time))).attr("cy",r=>y(r[s.key])).attr("r",4).attr("fill",s.color).append("title").text(r=>fieldDate(r)+" · "+r[s.key]+"%")}else drawSeries(svg,rows,s.key,x,y,s.color,false,options.gap||100*60000);}
+ for(const s of series){if(options.points){
+  const samples=valid.filter(r=>has(r[s.key])),detail=node("p","chart-note season-inspector","Select a dot to explore a dated measurement.");el.append(detail);
+  const points=svg.selectAll("none").data(samples).enter().append("circle").attr("cx",r=>x(new Date(r.time))).attr("cy",r=>y(r[s.key])).attr("r",5.5).attr("fill",s.color).attr("stroke","#fff9ea").attr("stroke-width",1.4).style("cursor","pointer");
+  points.append("title").text(r=>fieldDate(r)+" · "+r[s.key]+"%");
+  let index=samples.length-1;function inspect(i){index=Math.min(samples.length-1,Math.max(0,i));const r=samples[index];points.attr("stroke",(_,j)=>j===index?"#314c3e":"#fff9ea").attr("stroke-width",(_,j)=>j===index?2.5:1.4);detail.textContent=fieldDate(r)+" · "+r.moisture+"% · "+r.species}
+  points.on("pointerenter pointerdown",(_,r)=>inspect(samples.indexOf(r)));
+  svg.attr("tabindex","0").on("focus",()=>inspect(index)).on("keydown",e=>{if(["ArrowLeft","ArrowRight","Home","End"].includes(e.key)){e.preventDefault();inspect(e.key==="Home"?0:e.key==="End"?samples.length-1:index+(e.key==="ArrowLeft"?-1:1))}});
+ }else drawSeries(svg,rows,s.key,x,y,s.color,false,options.gap||100*60000);}
 }
 function renderFuel(station){
  const cards=$("fuelCards");cards.replaceChildren();
@@ -132,36 +148,60 @@ function renderFuel(station){
  const rows=demo?modelSample:(official?fm.rows:(station?.history||[]));
  const series=demo||official?[{key:"mc1",color:"#b57d42"},{key:"mc10",color:"#6e854d"},{key:"mc100",color:"#50879b"},{key:"mc1000",color:"#524f72"}]:[{key:"fuel",color:colors.fuel}];
  const future=official&&!interrupted&&feed.state==="ok"&&Date.now()-Date.parse(feed.checked)<3*hour?(fm.forecast||[]).filter(r=>ts(r)>Date.now()):[];
- if(official){renderFuelOutlook(rows,future)}else lineChart("fuelTrend",rows,series,{height:115,minimum:20,label:"Fuel moisture history (%)"});
- const legend=$("fuelLegend");legend.replaceChildren();if(official){legend.append(node("span",null,"Solid: historical 10-hour model · Dashed: forecast"))}else if(demo){for(const [i,s] of series.entries()){const l=node("span"),mark=node("i");mark.style.background=s.color;l.append(mark,document.createTextNode(["1h","10h","100h","1,000h"][i]));legend.append(l)}}else {legend.append(node("span",null,"Measured wood moisture · %"))}
+ if(official||demo){renderFuelOutlook(rows,future)}else lineChart("fuelTrend",rows,series,{height:115,minimum:20,label:"Fuel moisture history (%)"});
+ const legend=$("fuelLegend");legend.replaceChildren();if(official){legend.append(node("span",null,"Solid: historical model · Dashed: official forecast"))}else if(demo){for(const [i,s] of series.entries()){const l=node("span"),mark=node("i");mark.style.background=s.color;l.append(mark,document.createTextNode(["1h","10h","100h","1,000h"][i]));legend.append(l)}}else {legend.append(node("span",null,"Measured wood moisture · %"))}
  txt("fuelSource",demo?"NFDRS4 engine · synthetic inputs, example parameters":official?"USFS FEMS · "+fm.station+" · fuel model "+feed.model:"RAWS wood moisture · "+(station?.name||stationNames[$("station").value]));
  txt("fuelNote",demo?"Calculated by the bundled USFS engine using fictional weather. Not a station observation.":official?"FEMS report "+stamp(latest)+" · "+stateText(interrupted||Date.now()-ts(latest)>3*hour?"cached":fm.state)+". Agency quality code: "+(latest.quality||"not supplied")+". Modeled, not measured. Model Y is the feed selection, not locally calibrated.":"The wood sensor reports an estimate of dead vegetation moisture. Other fuel sizes require official model data; unavailable values stay blank."+ (has(observed)?" Last report: "+stamp(station.current)+".":""));
  const advanced=$("officialIndices"),summary=$("indexValues");advanced.hidden=!official;summary.replaceChildren();
  if(official){const previous=(fm.daily||[]).filter(r=>r.kind==="O").at(-1);if(previous){for(const [key,label] of [["erc","Energy Release Component"],["bi","Burning Index"],["ic","Ignition Component"],["sc","Spread Component"],["kbdi","Drought Index"]]){const item=node("div","index-item");item.append(node("span",null,label),node("strong",null,has(previous[key])?previous[key].toFixed(1):"—"));summary.append(item)}txt("indexDate","Official daily summary · "+previous.time+" · model "+feed.model+". Daily maximum indices; not a local risk rating.")}else txt("indexDate","Official daily summary unavailable.")}
 }
 function renderFuelOutlook(rows,future){
- const el=$("fuelTrend");el.replaceChildren();const all=rows.concat(future).filter(r=>has(r.mc10));if(!all.length){el.append(node("div","chart-empty","No model values available"));return}
- const w=widthOf("fuelTrend"),h=165,l=36,right=12,top=22,b=28,n=Date.now();let [a,z]=d3.extent(all,ts);if(a===z){a-=hour;z+=hour}
- const x=d3.scaleTime().domain([new Date(a),new Date(z)]).range([l,w-right]),y=d3.scaleLinear().domain([0,Math.max(20,d3.max(all,r=>r.mc10))]).nice().range([h-b,top]);
- const svg=d3.select(el).append("svg").attr("viewBox",`0 0 ${w} ${h}`).attr("role","img").attr("aria-label","Official 10-hour modeled fuel moisture: historical solid, forecast dashed");
- if(future.length){const fx=x(new Date(Math.max(a,ts(future[0]))));svg.append("rect").attr("x",fx).attr("y",top).attr("width",Math.max(0,w-right-fx)).attr("height",h-b-top).attr("fill","#e9dfc1").attr("opacity",.55);svg.append("text").attr("x",Math.min(fx+5,w-80)).attr("y",13).attr("font-size",10).attr("fill","#775e39").text("FORECAST")}
- const ay=svg.append("g").attr("transform",`translate(${l},0)`).call(d3.axisLeft(y).ticks(4).tickSize(-(w-l-right)).tickFormat(v=>v+"%"));ay.select(".domain").remove();ay.selectAll("line").attr("stroke",colors.grid);ay.selectAll("text").attr("fill","#637064");
- svg.append("g").attr("transform",`translate(0,${h-b})`).call(d3.axisBottom(x).ticks(w<400?3:5).tickFormat(t=>fmt(t,{month:"short",day:"numeric"}))).selectAll("text").attr("fill","#637064");
- drawSeries(svg,rows,"mc10",x,y,"#68814a",false,65*60000);drawSeries(svg,future,"mc10",x,y,"#a66b37",true,65*60000);
+ const el=$("fuelTrend");el.replaceChildren();
+ const series=[["mc1","1-hour","#a67137"],["mc10","10-hour","#66834e"],["mc100","100-hour","#487e91"],["mc1000","1,000-hour","#76628d"]];
+ const all=rows.concat(future).filter(r=>series.some(([k])=>has(r[k]))&&Number.isFinite(ts(r))).sort((a,b)=>ts(a)-ts(b));if(!all.length){el.append(node("div","chart-empty","No model values available"));return}
+ const w=widthOf("fuelTrend"),l=38,right=12,top=20,rowH=65,b=28,h=top+rowH*4+b;let [a,z]=d3.extent(all,ts);if(a===z){a-=hour;z+=hour}
+ const x=d3.scaleTime().domain([new Date(a),new Date(z)]).range([l,w-right]),max=Math.max(20,Math.ceil(d3.max(all,r=>d3.max(series,([k])=>has(r[k])?r[k]:0))/5)*5);
+ const svg=d3.select(el).append("svg").attr("viewBox",`0 0 ${w} ${h}`).attr("role","img").attr("tabindex","0").attr("aria-label","Four modeled fuel moisture types, common percent scale. Solid historical, dashed forecast. Arrow keys inspect model reports.");
+ const fx=future.length?x(new Date(ts(future[0]))):null,ys={};
+ if(fx!==null){svg.append("rect").attr("x",fx).attr("y",top).attr("width",Math.max(0,w-right-fx)).attr("height",rowH*4).attr("fill","#ebdfc1").attr("opacity",.6);svg.append("text").attr("x",Math.min(fx+5,w-75)).attr("y",13).attr("font-size",10).attr("fill","#775e39").text("FORECAST")}
+ series.forEach(([key,label,color],i)=>{
+  const yy=top+i*rowH,y=d3.scaleLinear([0,max],[yy+rowH-7,yy+17]);ys[key]=y;
+  svg.append("rect").attr("x",l).attr("y",yy+16).attr("width",w-l-right).attr("height",rowH-22).attr("rx",3).attr("fill",color).attr("fill-opacity",.045);
+  svg.append("text").attr("x",l).attr("y",yy+10).attr("fill",color).attr("font-size",11).attr("font-weight",700).text(label);
+  const ay=svg.append("g").attr("transform",`translate(${l},0)`).call(d3.axisLeft(y).tickValues([0,max]).tickSize(-(w-l-right)).tickFormat(v=>Math.round(v)+"%"));ay.select(".domain").remove();ay.selectAll("line").attr("stroke",colors.grid).attr("stroke-dasharray","2 3");ay.selectAll("text").attr("fill","#637064").attr("font-size",9);
+  for(const group of split(rows,key,65*60000).filter(g=>g.length>1))svg.append("path").datum(group).attr("d",d3.area().x(r=>x(new Date(r.time))).y0(y(0)).y1(r=>y(r[key]))).attr("fill",color).attr("fill-opacity",.13);
+  drawSeries(svg,rows,key,x,y,color,false,65*60000);drawSeries(svg,future,key,x,y,color,true,65*60000);
+ });
+ const axis=svg.append("g").attr("transform",`translate(0,${h-b})`).call(d3.axisBottom(x).ticks(w<400?3:5).tickFormat(t=>fmt(t,{month:"short",day:"numeric"})));axis.selectAll("text").attr("fill","#637064");axis.selectAll("line,path").attr("stroke",colors.grid);
+ const cursor=svg.append("line").attr("y1",top).attr("y2",h-b).attr("stroke","#546f61").attr("stroke-dasharray","3 3").attr("visibility","hidden"),dots=svg.append("g").attr("pointer-events","none");
+ let idx=Math.max(0,all.findLastIndex(r=>rows.includes(r)));
+ const detail=node("p","chart-note fuel-inspector","Select a time to explore the modeled moisture.");el.append(detail);
+ function inspect(j){idx=Math.max(0,Math.min(all.length-1,j));const r=all[idx],px=x(new Date(r.time));cursor.attr("x1",px).attr("x2",px).attr("visibility","visible");dots.selectAll("circle").data(series.filter(([k])=>has(r[k]))).join("circle").attr("cx",px).attr("cy",([k])=>ys[k](r[k])).attr("r",3.6).attr("fill",([k,l,c])=>c).attr("stroke","#fff9ea").attr("stroke-width",1.5);detail.textContent=fmt(r.time)+" PT · "+(demo?"Sample":future.includes(r)?"Forecast":"Historical model")+" · "+series.map(([k,l])=>l+" "+val(r[k],"%")).join(" · ")}
+ svg.append("rect").attr("x",l).attr("y",top).attr("width",w-l-right).attr("height",rowH*4).attr("fill","transparent").style("cursor","crosshair").on("pointermove pointerdown",e=>inspect(d3.bisector(ts).center(all,+x.invert(d3.pointer(e,svg.node())[0]))));
+ svg.on("focus",()=>inspect(idx)).on("keydown",e=>{if(["ArrowLeft","ArrowRight","Home","End"].includes(e.key)){e.preventDefault();inspect(e.key==="Home"?0:e.key==="End"?all.length-1:idx+(e.key==="ArrowLeft"?-1:1))}});
 }
-function rose(id,rows,n){
- const el=$(id);el.replaceChildren();const records=rows.filter(r=>ts(r)>=n-24*hour&&ts(r)<=n&&has(r.wind)),valid=records.filter(r=>r.wind>0&&has(r.direction)),bins=Array.from({length:8},()=>[0,0,0]),calm=records.filter(r=>r.wind===0).length;
- for(const r of valid){const i=Math.round(r.direction/45)%8,j=r.wind<10?0:r.wind<20?1:2;bins[i][j]++}
- const svg=d3.select(el).append("svg").attr("viewBox","0 0 220 220").attr("role","img").attr("aria-label","Direction and speed frequency wind rose");const g=svg.append("g").attr("transform","translate(110,110)");
- const max=Math.max(1,valid.length),rad=d3.scaleSqrt().domain([0,max]).range([0,78]),palette=["#7ea294","#c39b52","#a95d39"];
- for(const r of [20,40,60,80])g.append("circle").attr("r",r).attr("fill","none").attr("stroke","#d6cdb6").attr("stroke-dasharray","2 3");
- for(let i=0;i<8;i++){const a=i*Math.PI/4;g.append("line").attr("x2",Math.sin(a)*80).attr("y2",-Math.cos(a)*80).attr("stroke","#d9ccb2");
-  g.append("text").attr("x",Math.sin(a)*94).attr("y",-Math.cos(a)*94+4).attr("text-anchor","middle").attr("font-size",12).attr("fill","#536253").attr("font-weight",700).text(["N","NE","E","SE","S","SW","W","NW"][i]);
-  let base=0;bins[i].forEach((v,k)=>{if(v){g.append("path").attr("d",d3.arc()({innerRadius:rad(base),outerRadius:rad(base+v),startAngle:a-.29,endAngle:a+.29})).attr("fill",palette[k]).append("title").text(["N","NE","E","SE","S","SW","W","NW"][i]+" · "+v+" directional samples");base+=v}})}
- g.append("circle").attr("r",5).attr("fill","#536b56");
- if(!valid.length)g.append("text").attr("y",24).attr("text-anchor","middle").attr("font-size",12).attr("fill","#5e6d5b").text("No directions");
- const peak=d3.max(records,r=>r.gust);
- return valid.length+" directional samples · "+calm+" calm"+(has(peak)?" · peak "+val(peak," mph"):"");
+function roseStats(rows,n){
+ const records=rows.filter(r=>ts(r)>=n-24*hour&&ts(r)<=n&&has(r.wind)),valid=records.filter(r=>r.wind>0&&has(r.direction)),bins=Array.from({length:8},()=>[0,0,0]),calm=records.filter(r=>r.wind===0).length;
+ for(const r of valid){const i=((Math.round(r.direction/45)%8)+8)%8,j=r.wind<10?0:r.wind<20?1:2;bins[i][j]++}
+ return {bins,total:valid.length,calm,peak:d3.max(records,r=>r.gust),max:valid.length?d3.max(bins,b=>d3.sum(b))/valid.length:0}
+}
+function rose(id,stats,max,detailsId){
+ const el=$(id);el.replaceChildren();const {bins,total,calm,peak}=stats,names=["N","NE","E","SE","S","SW","W","NW"],palette=["#7ea294","#c39b52","#a95d39"];
+ const svg=d3.select(el).append("svg").attr("viewBox","0 0 250 250").attr("role","img").attr("tabindex","0").attr("aria-label","Wind direction and speed frequency. Use arrow keys to inspect directions.");const g=svg.append("g").attr("transform","translate(125,125)");
+ const inner=21,outer=90,rad=f=>Math.sqrt(inner*inner+(outer*outer-inner*inner)*f/max);
+ const dominant=d3.max(bins,b=>d3.sum(b)),leaders=bins.map((b,i)=>({i,n:d3.sum(b)})).filter(b=>b.n===dominant);
+ const background=(total&&leaders.length===1?"Most often from "+names[leaders[0].i]+" ("+Math.round(100*dominant/total)+"%) · ":"")+total+" directional readings · "+calm+" calm"+(has(peak)?" · peak gust "+val(peak," mph"):"");
+ for(const f of [max/2,max]){g.append("circle").attr("r",rad(f)).attr("fill","none").attr("stroke","#cfc4ad").attr("stroke-dasharray","2 3");g.append("text").attr("x",rad(f)*.73+2).attr("y",-rad(f)*.73+2).attr("font-size",9).attr("fill","#536253").attr("paint-order","stroke").attr("stroke","#fff9ea").attr("stroke-width",3).text(Math.round(f*100)+"%")}
+ let index=0;const hits=[];
+ function inspect(i){index=(i+8)%8;const b=bins[index],n=d3.sum(b);txt(detailsId,names[index]+" · "+(total?(100*n/total).toFixed(0)+"% of directional readings":"No directions")+" · "+n+" reading"+(n===1?"":"s"));hits.forEach((h,j)=>h.attr("stroke",j===index?"#4d6656":"none"))}
+ for(let i=0;i<8;i++){const a=i*Math.PI/4;g.append("line").attr("x1",Math.sin(a)*inner).attr("y1",-Math.cos(a)*inner).attr("x2",Math.sin(a)*outer).attr("y2",-Math.cos(a)*outer).attr("stroke","#ddd1b9");
+  g.append("text").attr("x",Math.sin(a)*108).attr("y",-Math.cos(a)*108+4).attr("text-anchor","middle").attr("font-size",12).attr("fill","#36574a").attr("font-weight",700).text(names[i]);
+  let base=0;bins[i].forEach((v,k)=>{if(v&&total){g.append("path").attr("d",d3.arc()({innerRadius:rad(base/total),outerRadius:rad((base+v)/total),startAngle:a-.29,endAngle:a+.29})).attr("fill",palette[k]).attr("stroke","#fff9ea").attr("stroke-width",.8).append("title").text(names[i]+" · "+v+" readings · "+Math.round(v/total*100)+"%");base+=v}});
+  hits.push(g.append("path").attr("d",d3.arc()({innerRadius:inner,outerRadius:outer,startAngle:a-.37,endAngle:a+.37})).attr("fill","transparent").attr("stroke-width",1.1).style("cursor","pointer").on("pointerenter pointerdown",()=>inspect(i)));
+ }
+ g.append("circle").attr("r",inner-2).attr("fill","#f1e6ce").attr("stroke","#d9cbb0");g.append("text").attr("y",1).attr("text-anchor","middle").attr("font-weight",700).attr("font-size",13).attr("fill","#36574a").text(total);g.append("text").attr("y",12).attr("text-anchor","middle").attr("font-size",8).attr("fill","#667368").text("readings");
+ svg.on("focus",()=>inspect(index)).on("pointerleave",()=>{txt(detailsId,background);hits.forEach(h=>h.attr("stroke","none"))}).on("keydown",e=>{if(["ArrowLeft","ArrowRight","ArrowUp","ArrowDown"].includes(e.key)){e.preventDefault();inspect(index+(e.key==="ArrowLeft"||e.key==="ArrowUp"?-1:1))}});
+ return background;
 }
 function compareStation(id){if(id==="KMWS")return {...data.weather?.mountain,name:"Mount Wilson",elevation:5725,state:data.weather?.mountain?.mode};if(id==="LOCAL")return {name:data.weather?.station==="SE605"?"North Lima St":"Alta Vista",elevation:data.weather?.station==="SE605"?972:990,history:data.weather?.history||[],current:data.weather?.current,state:data.weather?.mode};return data.stations?.[id]||{}}
 function renderProfile(){
@@ -198,7 +238,9 @@ function render(){
  let next=(fc.periods||[]).filter(p=>Date.parse(p.start)<n+24*hour&&Date.parse(p.end)>n),rh=d3.min(next,r=>r.humidity),wind=d3.max(next,r=>has(r.windHigh)?r.windHigh:r.wind);
  txt("forecastSummary",!interrupted&&["ok","cached"].includes(fc.state)&&next.length? (demo?"Illustrative outlook":(fc.state==="cached"?"Last available NWS point forecast":"NWS point forecast"))+" · next 24h"+(has(rh)?" · lowest humidity "+val(rh,"%"):"")+(has(wind)?" · upper forecast wind speed "+val(wind," mph"):""):"NWS point forecast unavailable · showing reported station conditions.");
  timeline();renderFuel(s);txt("roseTitle",s.name||stationNames[sid]);let c=compareStation($("compare").value);txt("compareTitle",c.name||"Comparison station");
- txt("windRoseDetails",rose("windRose",s.history||[],n));txt("windRoseCompareDetails",rose("windRoseCompare",c.history||[],n));renderProfile();season()
+ const rs=roseStats(s.history||[],n),rc=roseStats(c.history||[],n),roseMax=Math.max(.25,Math.ceil(Math.max(rs.max,rc.max)*4)/4);
+ txt("roseScale","Past 24 hours · incoming wind direction · outer ring = "+Math.round(roseMax*100)+"% of directional readings");
+ txt("windRoseDetails",rose("windRose",rs,roseMax,"windRoseDetails"));txt("windRoseCompareDetails",rose("windRoseCompare",rc,roseMax,"windRoseCompareDetails"));renderProfile();season()
 }
 async function refresh(){
  if(demo||busy)return;busy=true;

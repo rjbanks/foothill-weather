@@ -7,3 +7,17 @@
 .official-report .bulletin summary{font-size:12px;color:#385d4b}.bulletin pre{white-space:pre-wrap;overflow-wrap:anywhere;font:12px/1.55 Inter,system-ui,sans-serif;max-height:440px;overflow:auto;margin:9px 0;padding:12px;background:#f4ebd8;border:1px solid #d8c9ab}
 
 .index-values{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.index-item{display:flex;flex-direction:column;gap:4px;background:#f2ead8;padding:9px;border-radius:4px}.index-item span{font-size:11px}.index-item strong{font-size:18px;color:#314c3e}.fuel-trend svg{width:100%;display:block}
+
+/* Editorial chart system: measured areas, shared axes, individually inspectable graphics. */
+.timeline svg,.fuel-trend svg,.season-chart svg{display:block;width:100%;height:auto;overflow:visible}
+.timeline,.fuel-trend,.season-chart{background:#fbf7eb;border-radius:6px}
+.timeline:focus-visible,.fuel-trend svg:focus-visible,.rose svg:focus-visible{outline:2px solid #82916b;outline-offset:3px}
+.fuel-inspector{background:#eee4cf;border-radius:5px;padding:8px 10px;margin:7px 0 0;min-height:38px;line-height:1.5}
+.rose-grid{gap:12px}
+.rose-grid .chart-note{min-height:46px}
+.rose svg{max-width:255px}
+.chart-reading{font-variant-numeric:tabular-nums;border-radius:5px}
+@media(max-width:520px){.rose-grid{gap:6px}.rose-grid .chart-note{min-height:55px;font-size:10px}.fuel-inspector{font-size:11px}}
+.fire-grid{align-items:start}
+.season-inspector{margin:5px 0;padding:7px 10px;background:#efe6d0;border-radius:5px}
+.season-chart svg:focus-visible{outline:2px solid #82916b;outline-offset:3px}
