@@ -1336,3 +1336,7 @@ time,station,source,temperature,humidity,wind,gust,direction
 2026-12-19T19:10:00Z,SE597,NOAA National Weather Service,73.02,30.21,2.46,,167.4
 2026-12-19T19:20:00Z,SE597,NOAA National Weather Service,73.6,28.87,2.59,,166.4
 2026-12-19T19:30:00Z,SE597,NOAA National Weather Service,74.23,26.97,2.89,,166.1
+2026-12-19T19:40:00Z,SE597,NOAA National Weather Service,74.7,26.29,1.95,,168.8
+2026-12-19T19:50:00Z,SE597,NOAA National Weather Service,74.95,25.32,3.31,,164.3
+2026-12-19T20:00:00Z,SE597,NOAA National Weather Service,75.2,25.27,2.93,,170.6
+2026-12-19T20:30:00Z,SE597,NOAA National Weather Service,75.7,24.05,2.91,,158.1
