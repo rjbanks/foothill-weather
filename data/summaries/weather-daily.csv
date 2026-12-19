@@ -45,8 +45,8 @@ SE597,NOAA National Weather Service,2026-12-18,wind,0.0,4.5,2.24,103,24,24
 SE597,NOAA National Weather Service,2026-12-18,gust,0.0,9.8,4.32,77,22,24
 SE597,NOAA National Weather Service,2026-12-19,temperature,67.1,67.62,67.36,2,1,24
 SE597,NOAA National Weather Service,2026-12-19,humidity,21.19,21.46,21.33,2,1,24
-SE597,NOAA National Weather Service,2026-12-19,wind,0.16,3.18,2.19,13,3,24
-SE597,NOAA National Weather Service,2026-12-19,gust,4.23,6.29,4.9,4,2,24
+SE597,NOAA National Weather Service,2026-12-19,wind,0.16,3.18,2.35,17,3,24
+SE597,NOAA National Weather Service,2026-12-19,gust,2.71,6.29,4.54,5,3,24
 SE605,NOAA National Weather Service,2026-12-08,temperature,56.07,67.32,58.11,38,8,24
 SE605,NOAA National Weather Service,2026-12-08,humidity,27.71,42.59,36.72,38,8,24
 SE605,NOAA National Weather Service,2026-12-08,wind,0.27,2.46,1.56,38,8,24
@@ -91,10 +91,10 @@ SE605,NOAA National Weather Service,2026-12-18,temperature,53.89,77.74,62.45,102
 SE605,NOAA National Weather Service,2026-12-18,humidity,15.92,34.88,28.95,102,24,24
 SE605,NOAA National Weather Service,2026-12-18,wind,0.04,2.82,1.63,102,24,24
 SE605,NOAA National Weather Service,2026-12-18,gust,0.74,6.71,2.71,81,21,24
-SE605,NOAA National Weather Service,2026-12-19,temperature,59.43,60.87,60.13,13,3,24
-SE605,NOAA National Weather Service,2026-12-19,humidity,28.22,31.45,29.7,13,3,24
-SE605,NOAA National Weather Service,2026-12-19,wind,0.69,2.21,1.43,13,3,24
-SE605,NOAA National Weather Service,2026-12-19,gust,2.55,3.44,2.82,4,2,24
+SE605,NOAA National Weather Service,2026-12-19,temperature,58.8,60.87,60.13,17,3,24
+SE605,NOAA National Weather Service,2026-12-19,humidity,28.22,32.14,30.05,17,3,24
+SE605,NOAA National Weather Service,2026-12-19,wind,0.69,2.21,1.52,17,3,24
+SE605,NOAA National Weather Service,2026-12-19,gust,1.83,3.44,2.71,5,3,24
 KMWS,NOAA Aviation Weather Center,2026-12-08,temperature,44.6,50.0,46.4,8,8,24
 KMWS,NOAA Aviation Weather Center,2026-12-08,humidity,29.25,36.2,33.81,8,8,24
 KMWS,NOAA Aviation Weather Center,2026-12-08,wind,0.0,6.9,2.88,8,8,24
