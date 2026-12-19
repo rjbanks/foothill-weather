@@ -142,7 +142,7 @@ function draw(){
 }
 async function poll(){
  if(inFlight)return;inFlight=true;
- try{const res=await fetch(staticPreview?"data/weather.json":"api/weather",{cache:"no-store",signal:AbortSignal.timeout(12000)});if(!res.ok)throw Error("Connection");const next=await res.json();if(!next.as_of||!Array.isArray(next.history)||!Array.isArray(next.stations))throw Error("Data");live=next;interrupted=staticPreview&&Date.now()-Date.parse(next.as_of)>60*60000;try{localStorage.setItem("foothill-last-v16",JSON.stringify(next))}catch{}}
+ try{const res=await (window.FOOTHILL_FETCH_SNAPSHOT?window.FOOTHILL_FETCH_SNAPSHOT("weather.json"):fetch(staticPreview?"data/weather.json":"api/weather",{cache:"no-store",signal:AbortSignal.timeout(12000)}));if(!res.ok)throw Error("Connection");const next=await res.json();if(!next.as_of||!Array.isArray(next.history)||!Array.isArray(next.stations))throw Error("Data");live=next;interrupted=staticPreview&&Date.now()-Date.parse(next.as_of)>60*60000;try{localStorage.setItem("foothill-last-v16",JSON.stringify(next))}catch{}}
  catch{interrupted=true}finally{inFlight=false;if(!demo)render()}
 }
 function renderOutlook(f,now){

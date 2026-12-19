@@ -105,7 +105,8 @@ A standalone, public-facing guide explains fire modeling, measured versus modele
 ## Cloudflare Free parallel preview
 
 The separate `cloudflare-preview` branch adds a static-only build, three
-read-only Pages Functions endpoints for existing public snapshots, and an
+read-only Pages Functions fallback endpoints for existing public snapshots
+(with direct, credential-free browser reads preferred), and an
 independent Cron Trigger watchdog for the current GitHub workflow. Deploy
 only this branch as a new Cloudflare Pages project. No custom domain, private
 data, paid plan, or changes to Canyon Fire Ready. See

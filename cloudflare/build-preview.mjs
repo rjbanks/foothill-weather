@@ -11,10 +11,21 @@ export async function buildPreview(projectRoot = root) {
   await rm(output, { recursive: true, force: true });
   await mkdir(output, { recursive: true });
   await cp(join(projectRoot, "public"), output, { recursive: true });
-  // Never call the local-only /api routes. The three public snapshots are
-  // served by Pages Functions independently from this static deployment.
-  await writeFile(join(output, "deployment.js"),
-    "window.FOOTHILL_STATIC=true;\nwindow.FOOTHILL_POLL_MS=180000;\n");
+  // The public GitHub Pages snapshots normally support cross-origin reads.
+  // Try the authoritative public URL first, then our narrowly scoped same-
+  // origin proxy. Direct reads avoid consuming Pages Functions allowance.
+  await writeFile(join(output, "deployment.js"), `window.FOOTHILL_STATIC=true;
+window.FOOTHILL_POLL_MS=180000;
+window.FOOTHILL_FETCH_SNAPSHOT=async function(name){
+  if(!["weather.json","fire-weather.json","history.json"].includes(name))throw Error("Unrecognized snapshot");
+  const options=()=>({cache:"no-store",credentials:"omit",signal:AbortSignal.timeout(12000)});
+  try{
+    const response=await fetch("https://rjbanks.github.io/foothill-weather/data/"+name,options());
+    if(response.ok)return response;
+  }catch{}
+  return fetch("data/"+name,options());
+};
+`);
   // Only data calls count against the Workers/Pages Functions request quota.
   await writeFile(join(output, "_routes.json"), JSON.stringify({
     version: 1,

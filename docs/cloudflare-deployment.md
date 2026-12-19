@@ -9,8 +9,9 @@ weather-data archive, or disable the current GitHub Pages project.**
 
 We use two separate services:
 - **Cloudflare Pages** serves the existing Weather, History, Fire Modeling and About pages.
-  The static build only runs when preview code changes. Three Pages Functions
-  routes proxy the existing public GitHub Pages JSON snapshots on demand. There
+  The static build only runs when preview code changes. The browser first reads
+  the existing public GitHub Pages JSON snapshots directly; three narrowly scoped
+  Pages Functions routes provide fallback access when direct reads fail. There
   is no new archive, API key, or weather provider. Data and collection timestamps
   are unchanged; the browser checks for data every 3 minutes. Static asset
   requests do not invoke a Function.
@@ -124,8 +125,9 @@ At the assigned pages.dev address:
 - Inspect weather and fire collection times. Check the provider/station labels and
   the numeric observation timestamp rather than just the page refresh clock.
 - Open `/data/weather.json`, `/data/fire-weather.json`, and `/data/history.json`.
-  Each should return JSON with the original `as_of` timestamp. The proxy does
-  not rewrite values or timestamps. If the original snapshot is old, the site
+  Successful fallback responses return JSON with the original `as_of` timestamp.
+  If one returns 503, ensure the website can still read the fixed public GitHub
+  Pages source directly. Neither path rewrites values or timestamps. If the original snapshot is old, the site
   must show last available. If the upstream is unavailable the Function returns
   503 and existing client-side fallback behavior applies.
 - Optional terminal test from a checkout of the branch:
@@ -152,7 +154,8 @@ At the assigned pages.dev address:
   build's `_routes.json` allows exactly three data endpoints. One continuously
   open data page polls about 480 times/day; load and free request quota are
   shared across the account. Static pages/artwork are not Function invocations.
-  Short upstream caching is best effort, and does not eliminate invocation count.
+  Direct browser reads of the public snapshots avoid Functions invocations;
+  only fallback requests count. There is no token in the frontend.
 - Cloudflare Pages Free has a monthly build limit. Static builds happen only on
   code changes to `cloudflare-preview`; disabling preview branch builds avoids
   collecting a build for every archive commit. No KV, R2, database, paid

@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import { mkdtemp, mkdir, readFile, writeFile, rm } from "node:fs/promises";
 import { join } from "node:path";
 import { tmpdir } from "node:os";
+import { runInNewContext } from "node:vm";
 import worker from "../cloudflare/watchdog.mjs";
 import { onRequestGet } from "../functions/data/[name].js";
 import { buildPreview } from "../cloudflare/build-preview.mjs";
@@ -95,7 +96,7 @@ test("snapshot proxy streams original JSON without rewriting timestamps",async t
     assert.equal(r.headers.get("cache-control"),"no-store");
   }
   assert.deepEqual(calls.map(x=>x.url),["weather.json","fire-weather.json","history.json"].map(f=>"https://rjbanks.github.io/foothill-weather/data/"+f));
-  assert.ok(calls.every(x=>!x.opts.headers.Authorization && x.opts.redirect==="error"));
+  assert.ok(calls.every(x=>!x.opts.headers.Authorization && x.opts.redirect==="manual"));
 });
 test("proxy denies unrecognized files and external hosts",async t=>{
   let count=0;t.mock.method(globalThis,"fetch",async()=>{count++;throw Error()});
@@ -120,7 +121,23 @@ test("build emits only public assets and three data routes", async ()=>{
     const output=await buildPreview(dir);
     assert.equal(await readFile(join(output,"index.html"),"utf8"),"<h1>Weather</h1>");
     assert.match(await readFile(join(output,"deployment.js"),"utf8"),/FOOTHILL_STATIC=true/);
-    assert.match(await readFile(join(output,"deployment.js"),"utf8"),/FOOTHILL_POLL_MS=180000/);
+    const client=await readFile(join(output,"deployment.js"),"utf8");
+    assert.match(client,/FOOTHILL_POLL_MS=180000/);
+    const calls=[], win={};
+    let failDirect=false;
+    runInNewContext(client,{window:win,AbortSignal,fetch:async(url,options)=>{
+      calls.push({url,options});
+      if(failDirect && url.startsWith("https:"))throw Error("simulated CORS error");
+      return new Response("{}",{status:200});
+    }});
+    await win.FOOTHILL_FETCH_SNAPSHOT("weather.json");
+    assert.deepEqual(calls.map(c=>c.url),["https://rjbanks.github.io/foothill-weather/data/weather.json"]);
+    assert.equal(calls[0].options.credentials,"omit");
+    failDirect=true;
+    await win.FOOTHILL_FETCH_SNAPSHOT("history.json");
+    assert.deepEqual(calls.slice(1).map(c=>c.url),["https://rjbanks.github.io/foothill-weather/data/history.json","data/history.json"]);
+    await assert.rejects(win.FOOTHILL_FETCH_SNAPSHOT("../config.json"),/Unrecognized/);
+    assert.equal(calls.length,3);
     const routes=JSON.parse(await readFile(join(output,"_routes.json"),"utf8"));
     assert.deepEqual(routes.include, ["/data/weather.json","/data/fire-weather.json","/data/history.json"]);
     await assert.rejects(readFile(join(output,"private-config.json"),"utf8"),/ENOENT/);

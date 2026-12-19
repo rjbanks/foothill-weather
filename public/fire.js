@@ -279,7 +279,7 @@ function render(){
 }
 async function refresh(){
  if(demo||busy)return;busy=true;
- try{const res=await fetch(staticPreview?"data/fire-weather.json":"api/fire-weather",{cache:"no-store",signal:AbortSignal.timeout(12000)});if(!res.ok)throw new Error();data=await res.json();if(!data.as_of||!data.stations)throw new Error();interrupted=staticPreview&&Date.now()-Date.parse(data.as_of)>60*60000;render()}
+ try{const res=await (window.FOOTHILL_FETCH_SNAPSHOT?window.FOOTHILL_FETCH_SNAPSHOT("fire-weather.json"):fetch(staticPreview?"data/fire-weather.json":"api/fire-weather",{cache:"no-store",signal:AbortSignal.timeout(12000)}));if(!res.ok)throw new Error();data=await res.json();if(!data.as_of||!data.stations)throw new Error();interrupted=staticPreview&&Date.now()-Date.parse(data.as_of)>60*60000;render()}
  catch(e){interrupted=true;if(!data)data={as_of:iso(Date.now()),stations:{},weather:{},alerts:{state:"unavailable"},forecasts:{},fems:{rows:[]},live_fuel:[]};render()}
  finally{busy=false}
 }
