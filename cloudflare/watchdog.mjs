@@ -14,16 +14,25 @@ function headers(token) {
   return { Authorization: "Bearer " + token, Accept: "application/vnd.github+json",
     "X-GitHub-Api-Version": "2022-11-28", "User-Agent": "FoothillWeatherWatchdog/1.0" };
 }
+// Older Workers compatibility dates do not support redirect:"error".
+// "manual" preserves the same credential protection: never follow a redirect.
+async function githubRequest(stage, url, options) {
+  try {
+    return await fetch(url, { ...options, redirect: "manual", signal: AbortSignal.timeout(TIMEOUT) });
+  } catch {
+    throw new Error("GitHub workflow " + stage + " network or runtime error");
+  }
+}
 async function check(env, now) {
   const token = env.GITHUB_ACTIONS_TOKEN;
   if (typeof token !== "string" || !token.trim()) throw new Error("GITHUB_ACTIONS_TOKEN not configured");
   const baseHeaders = headers(token);
-  const list = await fetch(BASE + "/runs?branch=main&per_page=5", {
-    headers: baseHeaders, redirect: "error", cache: "no-store",
-    signal: AbortSignal.timeout(TIMEOUT)
+  const list = await githubRequest("status", BASE + "/runs?branch=main&per_page=5", {
+    headers: { ...baseHeaders, "Cache-Control": "no-cache" }
   });
   if (!list.ok) throw new Error("GitHub workflow status HTTP " + list.status);
-  const data = await list.json();
+  let data;
+  try { data = await list.json(); } catch { throw new Error("Unexpected GitHub workflow status"); }
   const runs = data?.workflow_runs;
   // Fail closed if the API cannot provide usable state. No blind dispatch.
   if (!Array.isArray(runs) || !runs.length || runs.some(r =>
@@ -48,10 +57,10 @@ async function check(env, now) {
   if (newest >= now - RETRY_COOLDOWN) {
     log("retry-cooldown", { lastSuccessAgeMinutes: ageMin }); return;
   }
-  const dispatch = await fetch(BASE + "/dispatches", {
-    method: "POST", redirect: "error",
+  const dispatch = await githubRequest("dispatch", BASE + "/dispatches", {
+    method: "POST",
     headers: { ...baseHeaders, "Content-Type": "application/json" },
-    body: JSON.stringify({ ref: BRANCH }), signal: AbortSignal.timeout(TIMEOUT)
+    body: JSON.stringify({ ref: BRANCH })
   });
   if (!dispatch.ok) throw new Error("GitHub workflow dispatch HTTP " + dispatch.status);
   // A dispatch is a request, not a completed collection. The next scheduled
@@ -63,7 +72,7 @@ export default {
     try { await check(env, Date.now()); }
     catch (error) {
       // Never log the token, headers, upstream response body, or raw network error.
-      const safe = /^(GITHUB_ACTIONS_TOKEN not configured|GitHub workflow (?:status|dispatch) HTTP \d+|Unexpected GitHub workflow status|Workflow timestamps ahead of scheduler)$/;
+      const safe = /^(GITHUB_ACTIONS_TOKEN not configured|GitHub workflow (?:status|dispatch) (?:HTTP \d+|network or runtime error)|Unexpected GitHub workflow status|Workflow timestamps ahead of scheduler)$/;
       const reason = safe.test(error?.message || "") ? error.message : "Network or runtime error";
       log("failed", { reason });
       throw new Error(reason);
