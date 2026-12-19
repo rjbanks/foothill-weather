@@ -32,12 +32,15 @@ test("healthy workflow skips dispatch", async t=>{
   await worker.scheduled({}, {GITHUB_ACTIONS_TOKEN:TOKEN}, {});
   assert.equal(calls.length,1);assert.match(logs[0],/healthy/);
   assert.equal(calls[0].url,base+"/runs?branch=main&per_page=5");
+  assert.equal(calls[0].options.redirect,"manual");
+  assert.equal(calls[0].options.headers["Cache-Control"],"no-cache");
 });
 test("overdue collection dispatches main exactly once without disclosing token",async t=>{
   const {calls,logs}=setup(t,[run(101)]);
   await worker.scheduled({}, {GITHUB_ACTIONS_TOKEN:TOKEN}, {});
   assert.equal(calls.length,2);assert.equal(calls[1].url,base+"/dispatches");
   assert.equal(calls[1].options.method,"POST");
+  assert.equal(calls[1].options.redirect,"manual");
   assert.deepEqual(JSON.parse(calls[1].options.body),{ref:"main"});
   assert.match(logs[0],/dispatch-requested/);assert.ok(!logs.join("").includes(TOKEN));
 });
@@ -60,6 +63,17 @@ test("unauthorized list request fails closed",async t=>{
   const {calls,logs}=setup(t,[],403);
   await assert.rejects(worker.scheduled({}, {GITHUB_ACTIONS_TOKEN:TOKEN},{}),/HTTP 403/);
   assert.equal(calls.length,1);assert.ok(!logs.join("").includes(TOKEN));
+});
+test("status redirect is refused without following it", async t=>{
+  const {calls}=setup(t,[],302);
+  await assert.rejects(worker.scheduled({}, {GITHUB_ACTIONS_TOKEN:TOKEN},{}),/status HTTP 302/);
+  assert.equal(calls.length,1);
+});
+test("network diagnostics identify stage without leaking raw error", async t=>{
+  const {logs}=setup(t,[run(80)]);
+  t.mock.method(globalThis,"fetch", async()=>{throw Error("raw-secret-"+TOKEN)});
+  await assert.rejects(worker.scheduled({}, {GITHUB_ACTIONS_TOKEN:TOKEN},{}),/status network or runtime error/);
+  assert.ok(!logs.join("").includes(TOKEN));
 });
 test("bad workflow state fails closed",async t=>{
   const {calls}=setup(t,[{...run(80),head_branch:"weather-data"}]);
