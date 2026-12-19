@@ -101,3 +101,12 @@ For local testing of the public collector without writing to GitHub: `python bui
 
 ## v2.1.1 — About
 A standalone, public-facing guide explains fire modeling, measured versus modeled and forecast data, fuel moisture response classes, official indices and the limits of the site. No changes to observation sources, models, archives or the scheduled collection workflow.
+
+## Cloudflare Free parallel preview
+
+The separate `cloudflare-preview` branch adds a static-only build, three
+read-only Pages Functions endpoints for existing public snapshots, and an
+independent Cron Trigger watchdog for the current GitHub workflow. Deploy
+only this branch as a new Cloudflare Pages project. No custom domain, private
+data, paid plan, or changes to Canyon Fire Ready. See
+[the Cloudflare deployment checklist](docs/cloudflare-deployment.md).

@@ -17,3 +17,11 @@ Public display name for SE597 is Alta Vista. Do not use utility branding on publ
 v2.0: public History page summarizes the independent approved archive for up to 365 days. Keep station and provider identity distinct, treat incomplete days as recorded values only, rainfall calendar totals require every exact UTC hourly interval in the Pacific civil day, including DST. Regional Pasadena NOAA 1991–2020 climate normals are optional context only; compare only complete local months. No unvalidated fire danger criteria or synthetic local observations. No new sensors until authorized and providing actual readings. Preserve v1.9.
 
 v2.1: preserve v2.0. Separate NWS daily and hourly forecast periods; never treat a forecast as an observation. Capture prospective hourly forecasts only; verification only with actual authorized Alta Vista reports from the selected provider and no substitution. Archive additional Mount Wilson METAR fields separately to avoid changing old schemas, use explicit reported units/bounds, no inferred inversion or snow level. Calendar and almanac preserve incomplete/missing coverage. No production hosting changes.
+
+Cloudflare preview branch: preserve main, weather-data, GitHub Pages and Canyon
+Fire Ready. Only static public files and three allowlisted public JSON proxy
+routes; no private file publication, new data providers or secrets in the repo.
+Keep Workers and Pages on free plans; watchdog dispatches only the existing
+main pages.yml workflow with a private repo-restricted Actions-write token.
+No public HTTP trigger. Pages deploys code only, not archive branch updates.
+The separate Cloudflare project is a parallel test, not production.

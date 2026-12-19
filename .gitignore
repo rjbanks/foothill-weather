@@ -6,3 +6,11 @@ __pycache__/
 engine/build/
 dist/
 _archive/
+cloudflare-dist/
+.wrangler/
+.dev.vars
+.dev.vars.*
+.env
+.env.*
+!functions/data/
+!functions/data/**

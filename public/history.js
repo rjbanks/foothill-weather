@@ -128,5 +128,5 @@
  document.querySelectorAll("[data-field]").forEach(b=>b.onclick=()=>{field=b.dataset.field;document.querySelectorAll("[data-field]").forEach(a=>a.setAttribute("aria-pressed",String(a===b)));if(data)weather()});
  document.querySelector(".archive-detail").addEventListener("toggle",()=>{if(data&&document.querySelector(".archive-detail").open)monthly("normalPlot","normalReading",true)});
  $("verificationDetail").addEventListener("toggle",()=>{if(data)verification()});
- let resize;window.addEventListener("resize",()=>{clearTimeout(resize);resize=setTimeout(()=>data&&render(),120)});refresh();setInterval(refresh,60000);
+ let resize;window.addEventListener("resize",()=>{clearTimeout(resize);resize=setTimeout(()=>data&&render(),120)});refresh();setInterval(refresh,staticPreview?(window.FOOTHILL_POLL_MS||60000):60000);
 })();

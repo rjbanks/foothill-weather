@@ -164,6 +164,6 @@ window.addEventListener("resize",()=>{draw()});document.addEventListener("visibi
 try{const cached=JSON.parse(localStorage.getItem("foothill-last-v16")||"null");if(cached?.as_of&&Array.isArray(cached.history)&&Array.isArray(cached.stations)&&Date.now()-Date.parse(cached.as_of)<7*86400000){live=cached;interrupted=true}}catch{}
  if(!staticPreview&&"serviceWorker" in navigator)navigator.serviceWorker.register("sw.js").catch(()=>{});
  if(new URLSearchParams(location.search).get("sample")==="1"){demo=true;sample=makeSample()}
- render();poll();setInterval(poll,staticPreview?60000:15000);
+ render();poll();setInterval(poll,staticPreview?(window.FOOTHILL_POLL_MS||60000):15000);
 
 if(new URLSearchParams(location.search).get("sample")==="1")document.getElementById("fireNav").href="fire.html?sample=1";

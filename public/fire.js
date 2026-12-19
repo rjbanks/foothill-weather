@@ -290,4 +290,4 @@ $("firePatterns").addEventListener("toggle",firePatterns);
 let resize;window.addEventListener("resize",()=>{clearTimeout(resize);resize=setTimeout(()=>{if(data){timeline();renderFuel(data.stations?.[$("station").value]);season();firePatterns()}},160)});
 if(demo){$("sampleBanner").hidden=false;$("weatherNav").href="./?sample=1";$("brandNav").href="./?sample=1";data=makeSample();
  fetch("fire-model-sample.json").then(r=>r.json()).then(d=>{if(d.kind==="synthetic")modelSample=d.rows.map(r=>({...r,time:iso(Math.floor(Date.now()/hour)*hour+r.offsetHours*hour)}));render()}).catch(()=>render());render();
-}else{refresh();setInterval(refresh,staticPreview?60000:15000)}
+}else{refresh();setInterval(refresh,staticPreview?(window.FOOTHILL_POLL_MS||60000):15000)}
