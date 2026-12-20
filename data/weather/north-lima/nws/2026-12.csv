@@ -1399,3 +1399,4 @@ time,station,source,temperature,humidity,wind,gust,direction
 2026-12-20T11:50:00Z,SE605,NOAA National Weather Service,55.06,60.44,1.16,1.97,322.6
 2026-12-20T12:10:00Z,SE605,NOAA National Weather Service,54.99,60.18,0.96,1.68,331.7
 2026-12-20T12:20:00Z,SE605,NOAA National Weather Service,,,,2.04,
+2026-12-20T12:40:00Z,SE605,NOAA National Weather Service,54.3,57.74,1.36,2.04,323.0
