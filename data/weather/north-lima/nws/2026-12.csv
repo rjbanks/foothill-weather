@@ -1400,3 +1400,11 @@ time,station,source,temperature,humidity,wind,gust,direction
 2026-12-20T12:10:00Z,SE605,NOAA National Weather Service,54.99,60.18,0.96,1.68,331.7
 2026-12-20T12:20:00Z,SE605,NOAA National Weather Service,,,,2.04,
 2026-12-20T12:40:00Z,SE605,NOAA National Weather Service,54.3,57.74,1.36,2.04,323.0
+2026-12-20T12:50:00Z,SE605,NOAA National Weather Service,54.45,59.52,0.76,1.9,329.9
+2026-12-20T13:10:00Z,SE605,NOAA National Weather Service,54.55,60.58,1.66,2.64,323.4
+2026-12-20T13:20:00Z,SE605,NOAA National Weather Service,53.69,62.83,1.34,,317.8
+2026-12-20T13:30:00Z,SE605,NOAA National Weather Service,53.24,63.96,1.72,2.55,320.0
+2026-12-20T13:40:00Z,SE605,NOAA National Weather Service,53.98,62.17,1.28,2.19,331.2
+2026-12-20T13:50:00Z,SE605,NOAA National Weather Service,54.19,60.24,0.89,1.74,336.7
+2026-12-20T14:20:00Z,SE605,NOAA National Weather Service,54.16,57.96,0.4,1.32,328.0
+2026-12-20T14:30:00Z,SE605,NOAA National Weather Service,54.37,58.56,0.92,2.35,326.8
