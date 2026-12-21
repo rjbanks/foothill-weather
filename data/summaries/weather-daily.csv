@@ -99,10 +99,10 @@ SE605,NOAA National Weather Service,2026-12-19,temperature,56.89,78.39,62.94,115
 SE605,NOAA National Weather Service,2026-12-19,humidity,19.39,70.4,30.11,115,24,24
 SE605,NOAA National Weather Service,2026-12-19,wind,0.02,2.53,1.21,117,24,24
 SE605,NOAA National Weather Service,2026-12-19,gust,0.87,5.55,2.42,43,18,24
-SE605,NOAA National Weather Service,2026-12-20,temperature,53.24,71.46,62.28,93,20,24
-SE605,NOAA National Weather Service,2026-12-20,humidity,35.63,88.71,55.3,93,20,24
-SE605,NOAA National Weather Service,2026-12-20,wind,0.02,3.58,1.3,93,20,24
-SE605,NOAA National Weather Service,2026-12-20,gust,1.03,7.23,2.19,54,17,24
+SE605,NOAA National Weather Service,2026-12-20,temperature,53.24,71.46,62.26,95,21,24
+SE605,NOAA National Weather Service,2026-12-20,humidity,35.63,88.71,55.31,95,21,24
+SE605,NOAA National Weather Service,2026-12-20,wind,0.02,3.58,1.3,95,21,24
+SE605,NOAA National Weather Service,2026-12-20,gust,1.03,7.23,2.22,56,18,24
 KMWS,NOAA Aviation Weather Center,2026-12-08,temperature,44.6,50.0,46.4,8,8,24
 KMWS,NOAA Aviation Weather Center,2026-12-08,humidity,29.25,36.2,33.81,8,8,24
 KMWS,NOAA Aviation Weather Center,2026-12-08,wind,0.0,6.9,2.88,8,8,24
