@@ -333,3 +333,8 @@ time,station,source,temperature,humidity,wind,gust,direction,fuel,rain
 2026-12-22T20:58:00Z,HNGC1,NOAA HADS via Iowa Environmental Mesonet,51.0,27.0,9.0,32.0,182.0,10.0,0.0
 2026-12-22T21:58:00Z,HNGC1,NOAA HADS via Iowa Environmental Mesonet,49.0,28.0,16.0,33.0,184.0,9.0,0.0
 2026-12-22T22:58:00Z,HNGC1,NOAA HADS via Iowa Environmental Mesonet,49.0,25.0,16.0,39.0,193.0,9.0,0.0
+2026-12-22T23:58:00Z,HNGC1,NOAA HADS via Iowa Environmental Mesonet,48.0,28.0,7.0,35.0,186.0,9.0,0.0
+2026-12-23T00:58:00Z,HNGC1,NOAA HADS via Iowa Environmental Mesonet,44.0,27.0,17.0,34.0,197.0,9.0,0.0
+2026-12-23T01:58:00Z,HNGC1,NOAA HADS via Iowa Environmental Mesonet,42.0,30.0,7.0,43.0,304.0,9.0,0.0
+2026-12-23T02:58:00Z,HNGC1,NOAA HADS via Iowa Environmental Mesonet,42.0,31.0,8.0,32.0,336.0,9.0,0.0
+2026-12-23T03:58:00Z,HNGC1,NOAA HADS via Iowa Environmental Mesonet,42.0,31.0,18.0,37.0,199.0,9.0,0.0
