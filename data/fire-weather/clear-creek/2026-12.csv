@@ -424,3 +424,4 @@ time,station,source,temperature,humidity,wind,gust,direction,fuel,rain
 2026-12-26T14:54:00Z,CEKC1,NOAA HADS via Iowa Environmental Mesonet,51.0,16.0,3.0,8.0,92.0,8.0,0.0
 2026-12-26T15:54:00Z,CEKC1,NOAA HADS via Iowa Environmental Mesonet,54.0,14.0,2.0,7.0,102.0,8.0,0.0
 2026-12-26T16:54:00Z,CEKC1,NOAA HADS via Iowa Environmental Mesonet,59.0,17.0,4.0,9.0,110.0,7.0,0.0
+2026-12-26T17:54:00Z,CEKC1,NOAA HADS via Iowa Environmental Mesonet,60.0,22.0,1.0,12.0,314.0,6.0,0.0
