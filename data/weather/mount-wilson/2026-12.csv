@@ -434,3 +434,4 @@ time,station,source,temperature,humidity,wind,gust,direction,condition
 2026-12-27T05:20:00Z,KMWS,NOAA Aviation Weather Center,44.6,31.0,4.6,6.9,90.0,
 2026-12-27T06:20:00Z,KMWS,NOAA Aviation Weather Center,44.6,31.0,4.6,6.9,10.0,
 2026-12-27T07:20:00Z,KMWS,NOAA Aviation Weather Center,44.6,28.658,5.75,8.06,60.0,
+2026-12-27T08:20:00Z,KMWS,NOAA Aviation Weather Center,44.6,28.658,1.15,,30.0,
