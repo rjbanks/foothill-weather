@@ -222,10 +222,10 @@ KMWS,NOAA Aviation Weather Center,2026-12-25,temperature,37.4,46.4,41.0,24,24,24
 KMWS,NOAA Aviation Weather Center,2026-12-25,humidity,11.11,65.17,30.78,24,24,24
 KMWS,NOAA Aviation Weather Center,2026-12-25,wind,0.0,8.06,4.6,24,24,24
 KMWS,NOAA Aviation Weather Center,2026-12-25,gust,5.75,11.51,6.9,12,12,24
-KMWS,NOAA Aviation Weather Center,2026-12-26,temperature,41.0,53.6,44.6,21,21,24
-KMWS,NOAA Aviation Weather Center,2026-12-26,humidity,19.15,48.41,30.14,21,21,24
-KMWS,NOAA Aviation Weather Center,2026-12-26,wind,2.3,10.36,5.75,21,21,24
-KMWS,NOAA Aviation Weather Center,2026-12-26,gust,5.75,18.41,8.06,15,15,24
+KMWS,NOAA Aviation Weather Center,2026-12-26,temperature,41.0,53.6,44.6,22,22,24
+KMWS,NOAA Aviation Weather Center,2026-12-26,humidity,19.15,48.41,30.14,22,22,24
+KMWS,NOAA Aviation Weather Center,2026-12-26,wind,2.3,10.36,5.75,22,22,24
+KMWS,NOAA Aviation Weather Center,2026-12-26,gust,5.75,18.41,8.06,16,16,24
 RWPC1,NOAA HADS via Iowa Environmental Mesonet,2026-11-15,temperature,45.9,55.4,50.65,2,2,24
 RWPC1,NOAA HADS via Iowa Environmental Mesonet,2026-11-16,temperature,48.7,54.9,49.6,5,4,24
 RWPC1,NOAA HADS via Iowa Environmental Mesonet,2026-11-17,temperature,39.4,48.0,43.7,2,2,24
