@@ -82,7 +82,7 @@ SE597,NOAA National Weather Service,2026-12-27,gust,1.45,9.44,4.83,67,20,24
 SE597,NOAA National Weather Service,2026-12-28,temperature,55.74,69.75,67.04,64,16,24
 SE597,NOAA National Weather Service,2026-12-28,humidity,22.08,38.76,26.39,64,16,24
 SE597,NOAA National Weather Service,2026-12-28,wind,0.2,6.17,2.37,87,17,24
-SE597,NOAA National Weather Service,2026-12-28,gust,1.97,11.41,5.0,42,15,24
+SE597,NOAA National Weather Service,2026-12-28,gust,1.97,11.41,5.26,40,15,24
 SE605,NOAA National Weather Service,2026-12-08,temperature,56.07,67.32,58.11,38,8,24
 SE605,NOAA National Weather Service,2026-12-08,humidity,27.71,42.59,36.72,38,8,24
 SE605,NOAA National Weather Service,2026-12-08,wind,0.27,2.46,1.56,38,8,24
@@ -166,7 +166,7 @@ SE605,NOAA National Weather Service,2026-12-27,gust,0.45,6.64,2.48,64,20,24
 SE605,NOAA National Weather Service,2026-12-28,temperature,52.41,70.32,60.81,86,17,24
 SE605,NOAA National Weather Service,2026-12-28,humidity,20.69,46.15,28.67,86,17,24
 SE605,NOAA National Weather Service,2026-12-28,wind,0.04,4.34,1.57,87,17,24
-SE605,NOAA National Weather Service,2026-12-28,gust,0.81,8.77,3.72,42,15,24
+SE605,NOAA National Weather Service,2026-12-28,gust,0.81,8.77,3.92,40,15,24
 KMWS,NOAA Aviation Weather Center,2026-12-08,temperature,44.6,50.0,46.4,8,8,24
 KMWS,NOAA Aviation Weather Center,2026-12-08,humidity,29.25,36.2,33.81,8,8,24
 KMWS,NOAA Aviation Weather Center,2026-12-08,wind,0.0,6.9,2.88,8,8,24
@@ -246,10 +246,10 @@ KMWS,NOAA Aviation Weather Center,2026-12-27,temperature,41.0,55.4,51.8,24,24,24
 KMWS,NOAA Aviation Weather Center,2026-12-27,humidity,5.78,65.17,32.64,24,24,24
 KMWS,NOAA Aviation Weather Center,2026-12-27,wind,0.0,8.06,1.72,24,24,24
 KMWS,NOAA Aviation Weather Center,2026-12-27,gust,5.75,8.06,5.75,9,9,24
-KMWS,NOAA Aviation Weather Center,2026-12-28,temperature,44.6,51.8,48.2,17,17,24
-KMWS,NOAA Aviation Weather Center,2026-12-28,humidity,7.39,39.08,25.02,17,17,24
-KMWS,NOAA Aviation Weather Center,2026-12-28,wind,4.6,16.11,8.06,17,17,24
-KMWS,NOAA Aviation Weather Center,2026-12-28,gust,12.66,32.22,14.96,15,15,24
+KMWS,NOAA Aviation Weather Center,2026-12-28,temperature,41.0,51.8,48.2,18,18,24
+KMWS,NOAA Aviation Weather Center,2026-12-28,humidity,7.39,41.56,25.75,18,18,24
+KMWS,NOAA Aviation Weather Center,2026-12-28,wind,4.6,16.11,8.06,18,18,24
+KMWS,NOAA Aviation Weather Center,2026-12-28,gust,8.06,32.22,14.96,16,16,24
 RWPC1,NOAA HADS via Iowa Environmental Mesonet,2026-11-15,temperature,45.9,55.4,50.65,2,2,24
 RWPC1,NOAA HADS via Iowa Environmental Mesonet,2026-11-16,temperature,48.7,54.9,49.6,5,4,24
 RWPC1,NOAA HADS via Iowa Environmental Mesonet,2026-11-17,temperature,39.4,48.0,43.7,2,2,24
