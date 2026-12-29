@@ -79,10 +79,10 @@ SE597,NOAA National Weather Service,2026-12-27,temperature,54.28,71.65,65.97,111
 SE597,NOAA National Weather Service,2026-12-27,humidity,28.59,41.59,32.6,111,23,24
 SE597,NOAA National Weather Service,2026-12-27,wind,0.11,5.44,2.24,137,24,24
 SE597,NOAA National Weather Service,2026-12-27,gust,1.45,9.44,4.83,67,20,24
-SE597,NOAA National Weather Service,2026-12-28,temperature,55.74,69.75,65.09,74,18,24
-SE597,NOAA National Weather Service,2026-12-28,humidity,22.08,40.47,26.95,74,18,24
-SE597,NOAA National Weather Service,2026-12-28,wind,0.2,6.17,2.39,97,19,24
-SE597,NOAA National Weather Service,2026-12-28,gust,1.97,11.41,5.52,44,16,24
+SE597,NOAA National Weather Service,2026-12-28,temperature,55.74,69.75,64.08,77,19,24
+SE597,NOAA National Weather Service,2026-12-28,humidity,22.08,58.73,27.01,75,19,24
+SE597,NOAA National Weather Service,2026-12-28,wind,0.2,6.17,2.38,100,20,24
+SE597,NOAA National Weather Service,2026-12-28,gust,1.97,11.41,5.48,47,17,24
 SE605,NOAA National Weather Service,2026-12-08,temperature,56.07,67.32,58.11,38,8,24
 SE605,NOAA National Weather Service,2026-12-08,humidity,27.71,42.59,36.72,38,8,24
 SE605,NOAA National Weather Service,2026-12-08,wind,0.27,2.46,1.56,38,8,24
