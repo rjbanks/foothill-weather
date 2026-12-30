@@ -83,9 +83,9 @@ SE597,NOAA National Weather Service,2026-12-28,temperature,55.74,69.75,63.13,96,
 SE597,NOAA National Weather Service,2026-12-28,humidity,22.08,77.87,28.02,94,23,24
 SE597,NOAA National Weather Service,2026-12-28,wind,0.0,6.17,2.21,119,24,24
 SE597,NOAA National Weather Service,2026-12-28,gust,0.74,11.41,4.45,57,21,24
-SE597,NOAA National Weather Service,2026-12-29,temperature,51.71,59.47,53.99,118,22,24
-SE597,NOAA National Weather Service,2026-12-29,humidity,61.99,100.0,89.83,118,22,24
-SE597,NOAA National Weather Service,2026-12-29,wind,0.0,4.41,1.25,120,22,24
+SE597,NOAA National Weather Service,2026-12-29,temperature,51.71,59.47,54.03,119,23,24
+SE597,NOAA National Weather Service,2026-12-29,humidity,61.99,100.0,89.67,119,23,24
+SE597,NOAA National Weather Service,2026-12-29,wind,0.0,4.41,1.25,121,23,24
 SE597,NOAA National Weather Service,2026-12-29,gust,0.0,7.67,3.06,63,21,24
 SE605,NOAA National Weather Service,2026-12-08,temperature,56.07,67.32,58.11,38,8,24
 SE605,NOAA National Weather Service,2026-12-08,humidity,27.71,42.59,36.72,38,8,24
@@ -171,9 +171,9 @@ SE605,NOAA National Weather Service,2026-12-28,temperature,52.41,70.32,58.6,119,
 SE605,NOAA National Weather Service,2026-12-28,humidity,20.69,84.5,35.63,117,24,24
 SE605,NOAA National Weather Service,2026-12-28,wind,0.0,4.34,1.29,120,24,24
 SE605,NOAA National Weather Service,2026-12-28,gust,0.0,8.77,3.13,59,21,24
-SE605,NOAA National Weather Service,2026-12-29,temperature,51.73,59.09,54.64,119,22,24
-SE605,NOAA National Weather Service,2026-12-29,humidity,69.38,99.28,91.29,119,22,24
-SE605,NOAA National Weather Service,2026-12-29,wind,0.0,3.38,1.05,119,22,24
+SE605,NOAA National Weather Service,2026-12-29,temperature,50.79,59.09,54.59,120,23,24
+SE605,NOAA National Weather Service,2026-12-29,humidity,69.38,99.28,91.78,120,23,24
+SE605,NOAA National Weather Service,2026-12-29,wind,0.0,3.38,1.04,120,23,24
 SE605,NOAA National Weather Service,2026-12-29,gust,0.0,5.99,2.55,63,20,24
 KMWS,NOAA Aviation Weather Center,2026-12-08,temperature,44.6,50.0,46.4,8,8,24
 KMWS,NOAA Aviation Weather Center,2026-12-08,humidity,29.25,36.2,33.81,8,8,24
