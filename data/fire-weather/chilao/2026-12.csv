@@ -529,3 +529,4 @@ time,station,source,temperature,humidity,wind,gust,direction,fuel,rain
 2026-12-30T23:53:00Z,CHOC1,NOAA HADS via Iowa Environmental Mesonet,43.0,100.0,27.0,46.0,160.0,25.0,0.02
 2026-12-31T00:53:00Z,CHOC1,NOAA HADS via Iowa Environmental Mesonet,43.0,100.0,26.0,42.0,162.0,26.0,0.02
 2026-12-31T01:53:00Z,CHOC1,NOAA HADS via Iowa Environmental Mesonet,43.0,100.0,29.0,42.0,160.0,25.0,0.02
+2026-12-31T02:53:00Z,CHOC1,NOAA HADS via Iowa Environmental Mesonet,43.0,100.0,28.0,41.0,158.0,26.0,0.03
