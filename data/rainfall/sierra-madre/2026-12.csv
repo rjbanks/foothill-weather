@@ -725,3 +725,6 @@ time,station,source,hourly
 2026-12-31T07:00:00Z,SIRC1,NOAA HADS via Iowa Environmental Mesonet,0.12
 2026-12-31T08:00:00Z,SIRC1,NOAA HADS via Iowa Environmental Mesonet,0.1
 2026-12-31T09:00:00Z,SIRC1,NOAA HADS via Iowa Environmental Mesonet,0.04
+2026-12-31T10:00:00Z,SIRC1,NOAA HADS via Iowa Environmental Mesonet,0.02
+2026-12-31T11:00:00Z,SIRC1,NOAA HADS via Iowa Environmental Mesonet,0.01
+2026-12-31T12:00:00Z,SIRC1,NOAA HADS via Iowa Environmental Mesonet,0.01
