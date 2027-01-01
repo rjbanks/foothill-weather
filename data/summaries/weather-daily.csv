@@ -294,10 +294,10 @@ KMWS,NOAA Aviation Weather Center,2026-12-31,temperature,39.2,44.6,42.8,24,24,24
 KMWS,NOAA Aviation Weather Center,2026-12-31,humidity,100.0,100.0,100.0,24,24,24
 KMWS,NOAA Aviation Weather Center,2026-12-31,wind,9.21,25.32,17.26,24,24,24
 KMWS,NOAA Aviation Weather Center,2026-12-31,gust,12.66,33.37,25.32,24,24,24
-KMWS,NOAA Aviation Weather Center,2027-01-01,temperature,39.2,44.6,42.8,13,13,24
-KMWS,NOAA Aviation Weather Center,2027-01-01,humidity,100.0,100.0,100.0,13,13,24
-KMWS,NOAA Aviation Weather Center,2027-01-01,wind,12.66,35.67,23.02,13,13,24
-KMWS,NOAA Aviation Weather Center,2027-01-01,gust,19.56,43.73,33.37,13,13,24
+KMWS,NOAA Aviation Weather Center,2027-01-01,temperature,39.2,44.6,42.8,14,14,24
+KMWS,NOAA Aviation Weather Center,2027-01-01,humidity,100.0,100.0,100.0,14,14,24
+KMWS,NOAA Aviation Weather Center,2027-01-01,wind,12.66,35.67,22.44,14,14,24
+KMWS,NOAA Aviation Weather Center,2027-01-01,gust,19.56,43.73,33.37,14,14,24
 RWPC1,NOAA HADS via Iowa Environmental Mesonet,2026-11-15,temperature,45.9,55.4,50.65,2,2,24
 RWPC1,NOAA HADS via Iowa Environmental Mesonet,2026-11-16,temperature,48.7,54.9,49.6,5,4,24
 RWPC1,NOAA HADS via Iowa Environmental Mesonet,2026-11-17,temperature,39.4,48.0,43.7,2,2,24
@@ -345,4 +345,4 @@ RWPC1,NOAA HADS via Iowa Environmental Mesonet,2026-12-28,temperature,51.8,51.8,
 RWPC1,NOAA HADS via Iowa Environmental Mesonet,2026-12-29,temperature,40.8,43.7,42.6,26,9,24
 RWPC1,NOAA HADS via Iowa Environmental Mesonet,2026-12-30,temperature,41.2,47.8,46.6,141,24,24
 RWPC1,NOAA HADS via Iowa Environmental Mesonet,2026-12-31,temperature,45.9,49.3,48.2,157,21,24
-RWPC1,NOAA HADS via Iowa Environmental Mesonet,2027-01-01,temperature,43.9,49.1,47.7,107,12,24
+RWPC1,NOAA HADS via Iowa Environmental Mesonet,2027-01-01,temperature,43.7,49.1,46.6,123,14,24
