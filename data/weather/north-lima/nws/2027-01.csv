@@ -1,0 +1,5 @@
+time,station,source,temperature,humidity,wind,gust,direction
+2027-01-01T00:00:00Z,SE605,NOAA National Weather Service,57.92,99.23,0.83,,80.4
+2027-01-01T00:10:00Z,SE605,NOAA National Weather Service,57.85,99.03,1.63,,77.09
+2027-01-01T00:20:00Z,SE605,NOAA National Weather Service,57.79,98.71,1.52,,64.17
+2027-01-01T00:30:00Z,SE605,NOAA National Weather Service,57.43,98.39,1.25,,67.16
