@@ -95,10 +95,10 @@ SE597,NOAA National Weather Service,2026-12-31,temperature,55.02,58.69,56.71,87,
 SE597,NOAA National Weather Service,2026-12-31,humidity,81.59,100.0,100.0,87,23,24
 SE597,NOAA National Weather Service,2026-12-31,wind,0.04,4.9,1.88,127,24,24
 SE597,NOAA National Weather Service,2026-12-31,gust,1.54,15.12,5.22,70,22,24
-SE597,NOAA National Weather Service,2027-01-01,temperature,53.91,57.63,56.39,41,13,24
-SE597,NOAA National Weather Service,2027-01-01,humidity,96.56,100.0,100.0,41,13,24
-SE597,NOAA National Weather Service,2027-01-01,wind,0.65,7.65,3.02,69,13,24
-SE597,NOAA National Weather Service,2027-01-01,gust,3.06,14.54,8.03,45,11,24
+SE597,NOAA National Weather Service,2027-01-01,temperature,53.51,57.63,56.2,46,15,24
+SE597,NOAA National Weather Service,2027-01-01,humidity,96.56,100.0,100.0,46,15,24
+SE597,NOAA National Weather Service,2027-01-01,wind,0.65,7.65,3.02,75,15,24
+SE597,NOAA National Weather Service,2027-01-01,gust,3.06,14.54,8.03,47,13,24
 SE605,NOAA National Weather Service,2026-12-08,temperature,56.07,67.32,58.11,38,8,24
 SE605,NOAA National Weather Service,2026-12-08,humidity,27.71,42.59,36.72,38,8,24
 SE605,NOAA National Weather Service,2026-12-08,wind,0.27,2.46,1.56,38,8,24
@@ -195,10 +195,10 @@ SE605,NOAA National Weather Service,2026-12-31,temperature,55.42,58.48,57.34,103
 SE605,NOAA National Weather Service,2026-12-31,humidity,88.35,100.0,100.0,103,24,24
 SE605,NOAA National Weather Service,2026-12-31,wind,0.31,3.76,1.5,123,24,24
 SE605,NOAA National Weather Service,2026-12-31,gust,2.19,12.86,4.38,68,21,24
-SE605,NOAA National Weather Service,2027-01-01,temperature,54.25,57.6,57.07,41,12,24
-SE605,NOAA National Weather Service,2027-01-01,humidity,98.96,100.0,100.0,41,12,24
-SE605,NOAA National Weather Service,2027-01-01,wind,1.1,4.99,2.82,59,13,24
-SE605,NOAA National Weather Service,2027-01-01,gust,4.16,22.57,7.67,41,11,24
+SE605,NOAA National Weather Service,2027-01-01,temperature,54.25,57.6,57.0,43,13,24
+SE605,NOAA National Weather Service,2027-01-01,humidity,98.96,100.0,100.0,43,13,24
+SE605,NOAA National Weather Service,2027-01-01,wind,1.1,4.99,2.89,65,14,24
+SE605,NOAA National Weather Service,2027-01-01,gust,4.16,22.57,8.19,43,12,24
 KMWS,NOAA Aviation Weather Center,2026-12-08,temperature,44.6,50.0,46.4,8,8,24
 KMWS,NOAA Aviation Weather Center,2026-12-08,humidity,29.25,36.2,33.81,8,8,24
 KMWS,NOAA Aviation Weather Center,2026-12-08,wind,0.0,6.9,2.88,8,8,24
@@ -294,10 +294,10 @@ KMWS,NOAA Aviation Weather Center,2026-12-31,temperature,39.2,44.6,42.8,24,24,24
 KMWS,NOAA Aviation Weather Center,2026-12-31,humidity,100.0,100.0,100.0,24,24,24
 KMWS,NOAA Aviation Weather Center,2026-12-31,wind,9.21,25.32,17.26,24,24,24
 KMWS,NOAA Aviation Weather Center,2026-12-31,gust,12.66,33.37,25.32,24,24,24
-KMWS,NOAA Aviation Weather Center,2027-01-01,temperature,39.2,44.6,42.8,14,14,24
-KMWS,NOAA Aviation Weather Center,2027-01-01,humidity,100.0,100.0,100.0,14,14,24
-KMWS,NOAA Aviation Weather Center,2027-01-01,wind,12.66,35.67,22.44,14,14,24
-KMWS,NOAA Aviation Weather Center,2027-01-01,gust,19.56,43.73,33.37,14,14,24
+KMWS,NOAA Aviation Weather Center,2027-01-01,temperature,39.2,44.6,42.8,15,15,24
+KMWS,NOAA Aviation Weather Center,2027-01-01,humidity,100.0,100.0,100.0,15,15,24
+KMWS,NOAA Aviation Weather Center,2027-01-01,wind,12.66,35.67,21.86,15,15,24
+KMWS,NOAA Aviation Weather Center,2027-01-01,gust,19.56,43.73,33.37,15,15,24
 RWPC1,NOAA HADS via Iowa Environmental Mesonet,2026-11-15,temperature,45.9,55.4,50.65,2,2,24
 RWPC1,NOAA HADS via Iowa Environmental Mesonet,2026-11-16,temperature,48.7,54.9,49.6,5,4,24
 RWPC1,NOAA HADS via Iowa Environmental Mesonet,2026-11-17,temperature,39.4,48.0,43.7,2,2,24

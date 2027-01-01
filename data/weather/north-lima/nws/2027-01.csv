@@ -102,3 +102,9 @@ time,station,source,temperature,humidity,wind,gust,direction
 2027-01-01T20:10:00Z,SE605,NOAA National Weather Service,55.74,100.0,1.12,4.45,60.72
 2027-01-01T20:20:00Z,SE605,NOAA National Weather Service,55.58,100.0,2.68,8.32,42.77
 2027-01-01T20:30:00Z,SE605,NOAA National Weather Service,,,2.8,8.19,27.52
+2027-01-01T21:00:00Z,SE605,NOAA National Weather Service,,,1.86,,48.39
+2027-01-01T21:10:00Z,SE605,NOAA National Weather Service,,,3.06,,34.06
+2027-01-01T21:20:00Z,SE605,NOAA National Weather Service,54.55,100.0,2.82,,41.59
+2027-01-01T21:30:00Z,SE605,NOAA National Weather Service,54.54,100.0,3.36,,41.85
+2027-01-01T21:40:00Z,SE605,NOAA National Weather Service,,,4.07,15.21,54.88
+2027-01-01T21:50:00Z,SE605,NOAA National Weather Service,,,4.41,12.8,59.61
