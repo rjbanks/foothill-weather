@@ -1,3 +1,4 @@
 time,station,source,temperature,humidity,wind,gust,direction,condition
 2027-01-01T00:20:00Z,KMWS,NOAA Aviation Weather Center,41.0,100.0,11.51,19.56,220.0,
 2027-01-01T01:20:00Z,KMWS,NOAA Aviation Weather Center,41.0,100.0,12.66,16.11,220.0,
+2027-01-01T02:20:00Z,KMWS,NOAA Aviation Weather Center,41.0,100.0,10.36,13.81,230.0,
