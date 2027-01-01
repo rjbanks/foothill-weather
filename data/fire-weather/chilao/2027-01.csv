@@ -3,3 +3,4 @@ time,station,source,temperature,humidity,wind,gust,direction,fuel,rain
 2027-01-01T01:53:00Z,CHOC1,NOAA HADS via Iowa Environmental Mesonet,42.0,100.0,26.0,37.0,160.0,26.0,0.0
 2027-01-01T02:53:00Z,CHOC1,NOAA HADS via Iowa Environmental Mesonet,42.0,100.0,29.0,40.0,153.0,26.0,0.0
 2027-01-01T03:53:00Z,CHOC1,NOAA HADS via Iowa Environmental Mesonet,42.0,100.0,26.0,40.0,159.0,26.0,0.0
+2027-01-01T04:53:00Z,CHOC1,NOAA HADS via Iowa Environmental Mesonet,43.0,100.0,30.0,50.0,163.0,26.0,0.01
