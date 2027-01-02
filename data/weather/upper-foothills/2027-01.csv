@@ -168,3 +168,11 @@ time,station,source,temperature
 2027-01-01T23:45:00Z,RWPC1,NOAA HADS via Iowa Environmental Mesonet,42.8
 2027-01-01T23:55:00Z,RWPC1,NOAA HADS via Iowa Environmental Mesonet,42.8
 2027-01-02T00:05:00Z,RWPC1,NOAA HADS via Iowa Environmental Mesonet,43.0
+2027-01-02T00:10:00Z,RWPC1,NOAA HADS via Iowa Environmental Mesonet,42.8
+2027-01-02T00:15:00Z,RWPC1,NOAA HADS via Iowa Environmental Mesonet,43.0
+2027-01-02T00:25:00Z,RWPC1,NOAA HADS via Iowa Environmental Mesonet,42.8
+2027-01-02T00:40:00Z,RWPC1,NOAA HADS via Iowa Environmental Mesonet,42.3
+2027-01-02T00:45:00Z,RWPC1,NOAA HADS via Iowa Environmental Mesonet,41.9
+2027-01-02T00:50:00Z,RWPC1,NOAA HADS via Iowa Environmental Mesonet,41.9
+2027-01-02T00:55:00Z,RWPC1,NOAA HADS via Iowa Environmental Mesonet,41.9
+2027-01-02T01:00:00Z,RWPC1,NOAA HADS via Iowa Environmental Mesonet,41.9
